@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MERX — Modern Store</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Manrope:wght@300;400;500;600&family=Space+Grotesk:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+:root{
+  --bg:#09090b;
+  --bg1:#111113;
+  --bg2:#18181b;
+  --bg3:#1f1f23;
+  --border:#27272a;
+  --border2:#3f3f46;
+  --text:#fafafa;
+  --text2:#a1a1aa;
+  --text3:#71717a;
+  --text4:#3f3f46;
+  --accent:#6ee7b7;
+  --accent2:#34d399;
+  --accent-dim:rgba(110,231,183,.08);
+  --accent-glow:rgba(110,231,183,.25);
+  --red:#f87171;
+  --yellow:#fbbf24;
+  --blue:#60a5fa;
+  --purple:#a78bfa;
+  --r:10px;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+
+body{
+  font-family:'Manrope',sans-serif;
+  background:var(--bg);color:var(--text);
+  min-height:100vh;overflow-x:hidden;
+}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-thumb{background:var(--accent);border-radius:4px}
+
+/* ── CUSTOM CURSOR ── */
+#cur,#cur2{position:fixed;border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%)}
+#cur{width:8px;height:8px;background:var(--accent);transition:width .2s,height .2s,opacity .2s}
+#cur2{width:32px;height:32px;border:1.5px solid rgba(110,231,183,.5);transition:all .1s var(--ease);opacity:.6}
+body.h #cur{width:20px;height:20px;opacity:.2}
+body.h #cur2{width:44px;height:44px;opacity:.8;border-color:var(--accent)}
+@media(max-width:700px){#cur,#cur2{display:none}}
+
+/* ── TICKER ── */
+.ticker{
+  background:var(--accent);color:var(--bg);
+  padding:9px 0;overflow:hidden;white-space:nowrap;
+  font-family:'Syne',sans-serif;font-size:11px;font-weight:700;
+  letter-spacing:2px;text-transform:uppercase;
+}
+.ticker-inner{display:inline-flex;gap:0;animation:tick 22s linear infinite}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.ticker-item{padding:0 40px;flex-shrink:0}
+.ticker-dot{color:rgba(9,9,11,.4);margin:0 -20px}
+
+/* ── NAV ── */
+nav{
+  position:sticky;top:0;z-index:400;
+  background:rgba(9,9,11,.85);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+}
+.nav-wrap{
+  max-width:1380px;margin:0 auto;
+  padding:0 28px;height:68px;
+  display:flex;align-items:center;gap:20px;
+}
+.logo{
+  font-family:'Syne',sans-serif;font-size:22px;font-weight:800;
+  color:var(--text);text-decoration:none;letter-spacing:-1px;
+  flex-shrink:0;
+}
+.logo span{color:var(--accent)}
+
+.nav-links{display:flex;gap:2px;flex:1}
+.nlink{
+  padding:7px 14px;border-radius:var(--r);background:none;
+  border:none;font-family:'Manrope',sans-serif;font-size:13px;
+  font-weight:500;color:var(--text3);cursor:pointer;
+  transition:all .2s;
+}
+.nlink:hover{color:var(--text);background:var(--bg2)}
+.nlink.on{color:var(--bg);background:var(--accent)}
+
+.nav-search{
+  flex:1;max-width:300px;position:relative;
+}
+.nav-search input{
+  width:100%;padding:9px 16px 9px 38px;
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:40px;color:var(--text);font-family:'Manrope',sans-serif;
+  font-size:13px;transition:all .25s;
+}
+.nav-search input:focus{outline:none;border-color:var(--accent);background:var(--bg3);box-shadow:0 0 0 3px var(--accent-glow)}
+.nav-search input::placeholder{color:var(--text4)}
+.nav-search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--text3)}
+
+.nav-right{display:flex;align-items:center;gap:8px;margin-left:auto}
+.cur-toggle{
+  display:flex;border-radius:40px;overflow:hidden;
+  border:1px solid var(--border);background:var(--bg2);
+}
+.ct-btn{
+  padding:7px 13px;background:none;border:none;
+  font-family:'Space Grotesk',sans-serif;font-size:11px;
+  font-weight:500;letter-spacing:.5px;color:var(--text3);
+  cursor:pointer;transition:all .15s;
+}
+.ct-btn.on{background:var(--accent);color:var(--bg);font-weight:700}
+.ct-btn:hover:not(.on){color:var(--accent)}
+
+.nbtn{
+  width:40px;height:40px;border-radius:var(--r);
+  background:var(--bg2);border:1px solid var(--border);
+  color:var(--text2);cursor:pointer;display:flex;
+  align-items:center;justify-content:center;
+  transition:all .2s;position:relative;font-size:15px;
+}
+.nbtn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-dim)}
+.nbadge{
+  position:absolute;top:-5px;right:-5px;
+  width:17px;height:17px;border-radius:50%;
+  background:var(--accent);color:var(--bg);
+  font-size:9px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Syne',sans-serif;
+}
+.signin-btn{
+  padding:9px 20px;background:var(--accent);color:var(--bg);
+  border:none;border-radius:40px;cursor:pointer;
+  font-family:'Manrope',sans-serif;font-size:13px;font-weight:700;
+  transition:all .2s;
+}
+.signin-btn:hover{background:var(--accent2);transform:translateY(-1px);box-shadow:0 6px 20px var(--accent-glow)}
+.user-row{display:flex;align-items:center;gap:8px}
+.uavatar{
+  width:32px;height:32px;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),var(--blue));
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;color:var(--bg);font-family:'Syne',sans-serif;
+}
+.uname{font-size:13px;font-weight:600;color:var(--text)}
+.uout{
+  font-size:12px;color:var(--text3);background:none;border:none;
+  cursor:pointer;text-decoration:underline;font-family:'Manrope',sans-serif;
+  transition:color .2s;
+}
+.uout:hover{color:var(--red)}
+
+/* ── HERO ── */
+.hero{
+  max-width:1380px;margin:28px auto;padding:0 28px;
+  display:grid;grid-template-columns:1fr 1fr 1fr;
+  grid-template-rows:auto auto;gap:16px;
+}
+.hero-main{
+  grid-column:1/3;grid-row:1/2;
+  border-radius:20px;overflow:hidden;position:relative;
+  min-height:380px;cursor:pointer;
+  background:linear-gradient(135deg,#0d1117 0%,#0a1628 40%,#0f2040 100%);
+  border:1px solid var(--border);
+}
+.hero-main img{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;opacity:.45;transition:transform .6s var(--ease);
+}
+.hero-main:hover img{transform:scale(1.03)}
+.hero-main-content{
+  position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(9,9,11,.9) 0%,rgba(9,9,11,.3) 100%);
+  padding:44px 52px;display:flex;flex-direction:column;justify-content:flex-end;
+}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:5px 12px;border-radius:40px;
+  background:rgba(110,231,183,.1);border:1px solid rgba(110,231,183,.25);
+  font-size:10px;letter-spacing:2px;text-transform:uppercase;
+  color:var(--accent);font-weight:700;margin-bottom:18px;width:fit-content;
+  font-family:'Syne',sans-serif;
+}
+.hero-eyebrow::before{content:'●';font-size:7px;color:var(--accent)}
+.hero-h1{
+  font-family:'Syne',sans-serif;font-size:48px;font-weight:800;
+  line-height:1.05;letter-spacing:-2px;margin-bottom:14px;color:#fff;
+}
+.hero-h1 .hi{
+  background:linear-gradient(90deg,var(--accent),var(--blue));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.hero-sub{font-size:15px;color:rgba(255,255,255,.5);max-width:420px;line-height:1.6;margin-bottom:28px;font-weight:300}
+.hero-btns{display:flex;gap:10px}
+.hbtn-p{
+  padding:12px 28px;background:var(--accent);color:var(--bg);
+  border:none;border-radius:40px;cursor:pointer;
+  font-family:'Manrope',sans-serif;font-size:14px;font-weight:700;
+  transition:all .25s;
+}
+.hbtn-p:hover{background:var(--accent2);transform:translateY(-2px);box-shadow:0 10px 28px var(--accent-glow)}
+.hbtn-s{
+  padding:12px 24px;background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.15);border-radius:40px;
+  color:rgba(255,255,255,.8);cursor:pointer;
+  font-family:'Manrope',sans-serif;font-size:14px;font-weight:500;
+  transition:all .25s;
+}
+.hbtn-s:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3)}
+
+.hero-stat{
+  position:absolute;top:28px;right:28px;
+  display:flex;gap:16px;
+}
+.hstat{
+  background:rgba(9,9,11,.7);border:1px solid var(--border);
+  border-radius:12px;padding:12px 16px;text-align:center;
+  backdrop-filter:blur(12px);
+}
+.hstat-n{
+  font-family:'Syne',sans-serif;font-size:22px;font-weight:800;
+  color:var(--accent);line-height:1;
+}
+.hstat-l{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+
+.hero-card{
+  border-radius:20px;overflow:hidden;position:relative;
+  border:1px solid var(--border);cursor:pointer;
+  background:var(--bg1);transition:transform .3s var(--ease),border-color .2s;
+  min-height:180px;
+}
+.hero-card:hover{transform:translateY(-3px);border-color:var(--border2)}
+.hero-card img{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;opacity:.35;transition:transform .5s var(--ease);
+}
+.hero-card:hover img{transform:scale(1.05)}
+.hero-card-content{
+  position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(9,9,11,.95) 0%,transparent 60%);
+  padding:20px;display:flex;flex-direction:column;justify-content:flex-end;
+}
+.hcard-label{
+  font-size:10px;letter-spacing:2px;text-transform:uppercase;
+  color:var(--text3);margin-bottom:5px;font-family:'Syne',sans-serif;
+}
+.hcard-title{font-family:'Syne',sans-serif;font-size:19px;font-weight:700;line-height:1.2;color:#fff}
+.hcard-price{font-size:13px;color:var(--accent);margin-top:4px;font-weight:500}
+.hcard-badge{
+  position:absolute;top:14px;left:14px;
+  padding:4px 10px;border-radius:40px;
+  font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+}
+.hb-green{background:rgba(110,231,183,.15);color:var(--accent);border:1px solid rgba(110,231,183,.25)}
+.hb-blue{background:rgba(96,165,250,.15);color:var(--blue);border:1px solid rgba(96,165,250,.25)}
+.hb-purple{background:rgba(167,139,250,.15);color:var(--purple);border:1px solid rgba(167,139,250,.25)}
+
+/* ── FILTER BAR ── */
+.fbar{
+  max-width:1380px;margin:20px auto 0;padding:0 28px;
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+}
+.fbar-cats{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.fcb{
+  padding:8px 18px;border-radius:40px;border:1px solid var(--border);
+  background:var(--bg2);font-size:13px;color:var(--text3);cursor:pointer;
+  transition:all .2s;font-family:'Manrope',sans-serif;font-weight:500;
+  display:flex;align-items:center;gap:6px;
+}
+.fcb:hover{border-color:var(--border2);color:var(--text)}
+.fcb.on{background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:700}
+.fcb span{font-size:10px;opacity:.6;font-family:'Space Grotesk',sans-serif}
+.fcb.on span{opacity:.7}
+
+.fbar-right{display:flex;gap:8px;align-items:center}
+.prange-box{
+  display:flex;align-items:center;gap:10px;
+  padding:7px 14px;background:var(--bg2);border:1px solid var(--border);
+  border-radius:40px;
+}
+.prange-box label{font-size:11px;color:var(--text3);white-space:nowrap}
+.prange-box input[type=range]{width:90px;accent-color:var(--accent);cursor:pointer}
+.prange-val{font-size:11px;color:var(--accent);font-family:'Space Grotesk',sans-serif;white-space:nowrap;min-width:70px}
+.sort-box{
+  padding:8px 14px;background:var(--bg2);border:1px solid var(--border);
+  border-radius:40px;font-family:'Manrope',sans-serif;font-size:13px;
+  color:var(--text2);cursor:pointer;transition:border-color .2s;
+}
+.sort-box:focus{outline:none;border-color:var(--accent)}
+option{background:var(--bg2)}
+.vtoggle{display:flex;border-radius:var(--r);overflow:hidden;border:1px solid var(--border)}
+.vtbtn{
+  width:34px;height:34px;background:var(--bg2);border:none;
+  color:var(--text3);cursor:pointer;display:flex;
+  align-items:center;justify-content:center;font-size:15px;transition:all .2s;
+}
+.vtbtn.on{background:var(--accent);color:var(--bg)}
+
+/* ── PRODUCT GRID ── */
+.grid-wrap{
+  max-width:1380px;margin:20px auto 80px;padding:0 28px;
+}
+.grid-head{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:20px;
+}
+.grid-title{
+  font-family:'Syne',sans-serif;font-size:20px;font-weight:700;
+}
+.grid-count{font-size:13px;color:var(--text3);margin-left:8px;font-family:'Space Grotesk',sans-serif}
+
+#catalog{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+  gap:18px;
+}
+#catalog.list-mode{grid-template-columns:1fr}
+
+/* ── PRODUCT CARD ── */
+.pcard{
+  background:var(--bg1);border:1px solid var(--border);
+  border-radius:16px;overflow:hidden;cursor:pointer;
+  transition:all .35s var(--ease);
+  animation:fadeUp .45s var(--ease) both;
+  position:relative;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.pcard:hover{
+  border-color:var(--border2);
+  box-shadow:0 24px 60px rgba(0,0,0,.4),0 0 0 1px var(--border2);
+  transform:translateY(-5px);
+}
+
+.pcard-media{
+  position:relative;height:240px;overflow:hidden;
+  background:var(--bg2);
+}
+.pcard-media img{
+  width:100%;height:100%;object-fit:cover;
+  transition:transform .5s var(--ease);display:block;
+}
+.pcard:hover .pcard-media img{transform:scale(1.06)}
+
+/* Skeleton loader */
+.pcard-media img.loading{opacity:0}
+.pcard-media img.loaded{opacity:1;transition:opacity .3s,transform .5s var(--ease)}
+
+.pcard-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(9,9,11,.7) 0%,transparent 55%);
+  opacity:0;transition:opacity .3s;
+}
+.pcard:hover .pcard-overlay{opacity:1}
+.pcard-actions{
+  position:absolute;bottom:14px;left:0;right:0;
+  display:flex;justify-content:center;gap:8px;
+  transform:translateY(20px);opacity:0;transition:all .3s var(--ease);
+}
+.pcard:hover .pcard-actions{transform:none;opacity:1}
+.pa-btn{
+  padding:9px 20px;border-radius:40px;border:none;cursor:pointer;
+  font-family:'Manrope',sans-serif;font-size:13px;font-weight:700;
+  transition:all .2s;
+}
+.pa-add{background:var(--accent);color:var(--bg)}
+.pa-add:hover{background:var(--accent2);transform:scale(1.03)}
+.pa-wish{
+  width:38px;height:38px;border-radius:50%;padding:0;
+  background:rgba(255,255,255,.15);color:#fff;
+  backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.2);
+  display:flex;align-items:center;justify-content:center;font-size:15px;
+}
+.pa-wish:hover,.pa-wish.liked{background:rgba(248,113,113,.3);border-color:rgba(248,113,113,.5);color:var(--red)}
+
+.ptag-wrap{
+  position:absolute;top:12px;left:12px;
+  display:flex;flex-direction:column;gap:5px;
+}
+.ptag{
+  padding:3px 9px;border-radius:40px;
+  font-size:10px;font-weight:700;letter-spacing:1px;
+  text-transform:uppercase;font-family:'Syne',sans-serif;
+}
+.ptag-new{background:rgba(110,231,183,.15);color:var(--accent);border:1px solid rgba(110,231,183,.3)}
+.ptag-hot{background:rgba(251,191,36,.15);color:var(--yellow);border:1px solid rgba(251,191,36,.3)}
+.ptag-sale{background:rgba(248,113,113,.15);color:var(--red);border:1px solid rgba(248,113,113,.3)}
+
+.pcard-body{padding:18px 20px 22px}
+.pcard-cat{
+  font-size:10px;letter-spacing:2px;text-transform:uppercase;
+  color:var(--text4);margin-bottom:7px;font-family:'Syne',sans-serif;
+}
+.pcard-name{
+  font-family:'Syne',sans-serif;font-size:17px;font-weight:700;
+  line-height:1.3;margin-bottom:5px;color:var(--text);
+}
+.pcard-desc{font-size:12px;color:var(--text3);line-height:1.5;margin-bottom:14px}
+.pcard-stars{display:flex;align-items:center;gap:5px;margin-bottom:14px}
+.stars{letter-spacing:1px;font-size:12px}
+.star-on{color:var(--yellow)}
+.star-off{color:var(--text4)}
+.rev-count{font-size:11px;color:var(--text4);font-family:'Space Grotesk',sans-serif}
+
+.pcard-foot{display:flex;align-items:center;justify-content:space-between}
+.pcard-prices{}
+.price-old{
+  font-size:11px;color:var(--text4);text-decoration:line-through;
+  display:block;margin-bottom:2px;font-family:'Space Grotesk',sans-serif;
+}
+.price-now{
+  font-family:'Syne',sans-serif;font-size:20px;font-weight:800;
+  color:var(--text);letter-spacing:-0.5px;
+}
+.pcard-add-btn{
+  width:40px;height:40px;border-radius:12px;background:var(--accent-dim);
+  border:1px solid rgba(110,231,183,.2);color:var(--accent);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-size:22px;font-weight:300;transition:all .2s;
+}
+.pcard-add-btn:hover{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.pcard-add-btn.popped{animation:bop .35s var(--ease)}
+@keyframes bop{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}
+
+/* List mode */
+#catalog.list-mode .pcard{display:grid;grid-template-columns:240px 1fr}
+#catalog.list-mode .pcard-media{height:100%;min-height:140px}
+#catalog.list-mode .pcard-actions{display:none}
+#catalog.list-mode .pcard-overlay{display:none}
+
+.no-results{
+  grid-column:1/-1;text-align:center;padding:80px 20px;
+}
+.no-results .nr-icon{font-size:52px;margin-bottom:16px;opacity:.3;display:block}
+.no-results p{font-size:16px;color:var(--text3);margin-bottom:4px}
+.no-results small{font-size:13px;color:var(--text4)}
+
+/* ── CART DRAWER ── */
+.dbackdrop{
+  position:fixed;inset:0;background:rgba(0,0,0,.7);
+  z-index:800;display:none;backdrop-filter:blur(5px);
+}
+.dbackdrop.open{display:block}
+.drawer{
+  position:fixed;top:0;right:0;bottom:0;width:440px;
+  background:var(--bg1);border-left:1px solid var(--border);
+  z-index:801;transform:translateX(100%);
+  transition:transform .4s var(--ease);
+  display:flex;flex-direction:column;
+}
+.drawer.open{transform:none}
+
+.dhead{
+  padding:22px 26px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;flex-shrink:0;
+}
+.dhead h3{font-family:'Syne',sans-serif;font-size:20px;font-weight:800}
+.dclose{
+  width:36px;height:36px;border-radius:var(--r);
+  background:var(--bg2);border:1px solid var(--border);
+  color:var(--text2);cursor:pointer;display:flex;
+  align-items:center;justify-content:center;font-size:18px;transition:all .2s;
+}
+.dclose:hover{background:rgba(248,113,113,.15);border-color:rgba(248,113,113,.3);color:var(--red)}
+
+.dbody{flex:1;overflow-y:auto;padding:18px 26px}
+.cart-nil{
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;height:100%;gap:12px;
+  color:var(--text3);text-align:center;
+}
+.cart-nil .big{font-size:60px;opacity:.2}
+.cart-nil p{font-size:15px}
+
+.citem{
+  display:flex;gap:14px;padding:16px 0;
+  border-bottom:1px solid var(--border);
+}
+.citem:last-child{border:none}
+.cimg{
+  width:72px;height:72px;border-radius:10px;flex-shrink:0;
+  overflow:hidden;background:var(--bg2);
+}
+.cimg img{width:100%;height:100%;object-fit:cover}
+.cinfo{flex:1}
+.cname{font-size:14px;font-weight:600;margin-bottom:2px;line-height:1.3;font-family:'Syne',sans-serif}
+.ccat{font-size:10px;color:var(--text4);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
+.cctrl{display:flex;align-items:center;gap:8px}
+.qbox{
+  display:flex;align-items:center;
+  background:var(--bg2);border:1px solid var(--border);border-radius:8px;
+  overflow:hidden;
+}
+.qbtn{
+  width:30px;height:30px;background:none;border:none;color:var(--text2);
+  cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .2s;
+}
+.qbtn:hover{background:var(--bg3);color:var(--text)}
+.qval{
+  width:30px;text-align:center;font-size:13px;
+  font-family:'Space Grotesk',sans-serif;font-weight:600;
+}
+.cdel{
+  width:30px;height:30px;border-radius:7px;background:none;
+  border:1px solid var(--border);color:var(--text4);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:13px;transition:all .2s;
+}
+.cdel:hover{background:rgba(248,113,113,.1);border-color:rgba(248,113,113,.4);color:var(--red)}
+.cprice{
+  font-family:'Syne',sans-serif;font-size:16px;font-weight:800;
+  flex-shrink:0;align-self:center;
+}
+
+.dfoot{
+  padding:20px 26px;border-top:1px solid var(--border);
+  flex-shrink:0;background:var(--bg1);
+}
+.dtotal-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.dtotal-lbl{font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px}
+.dtotal-amt{
+  font-family:'Syne',sans-serif;font-size:32px;font-weight:800;
+  color:var(--text);letter-spacing:-1.5px;
+}
+.dship{font-size:12px;color:var(--text4);margin-bottom:18px}
+.dbuy{
+  width:100%;padding:14px;background:var(--accent);color:var(--bg);
+  border:none;border-radius:12px;cursor:pointer;
+  font-family:'Manrope',sans-serif;font-size:15px;font-weight:800;
+  transition:all .25s;margin-bottom:8px;
+}
+.dbuy:hover{background:var(--accent2);transform:translateY(-1px);box-shadow:0 8px 24px var(--accent-glow)}
+.dclear{
+  width:100%;padding:10px;background:none;border:1px solid var(--border);
+  border-radius:10px;color:var(--text3);cursor:pointer;
+  font-family:'Manrope',sans-serif;font-size:13px;transition:all .2s;
+}
+.dclear:hover{border-color:rgba(248,113,113,.4);color:var(--red)}
+
+/* ── MODALS ── */
+.mbg{
+  position:fixed;inset:0;background:rgba(0,0,0,.75);
+  z-index:900;display:none;align-items:center;justify-content:center;
+  padding:20px;backdrop-filter:blur(10px);
+}
+.mbg.open{display:flex}
+.mbox{
+  background:var(--bg1);border:1px solid var(--border2);
+  border-radius:20px;width:100%;max-height:90vh;overflow-y:auto;
+  animation:mIn .3s var(--ease);
+}
+@keyframes mIn{from{opacity:0;transform:scale(.96) translateY(16px)}to{opacity:1;transform:none}}
+.mbox-sm{max-width:420px}
+.mbox-lg{max-width:660px}
+.mhead{
+  padding:22px 26px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;background:var(--bg1);z-index:1;
+  border-radius:20px 20px 0 0;
+}
+.mhead h3{font-family:'Syne',sans-serif;font-size:20px;font-weight:800}
+.mclose{
+  width:34px;height:34px;border-radius:8px;background:var(--bg2);
+  border:1px solid var(--border);color:var(--text2);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:18px;transition:all .2s;
+}
+.mclose:hover{background:rgba(248,113,113,.15);border-color:rgba(248,113,113,.3);color:var(--red)}
+.mbody{padding:22px 26px}
+
+/* Auth */
+.atabs{
+  display:flex;background:var(--bg2);border-radius:10px;
+  padding:4px;gap:4px;margin-bottom:22px;
+}
+.atab{
+  flex:1;padding:9px;border-radius:8px;background:none;border:none;
+  font-family:'Manrope',sans-serif;font-size:13px;font-weight:600;
+  color:var(--text3);cursor:pointer;transition:all .2s;
+}
+.atab.on{background:var(--bg3);color:var(--text);border:1px solid var(--border)}
+.aform{display:none;flex-direction:column;gap:14px}
+.aform.show{display:flex}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld label{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);font-family:'Syne',sans-serif}
+.fld input{
+  padding:12px 16px;background:var(--bg2);
+  border:1px solid var(--border);border-radius:var(--r);
+  color:var(--text);font-family:'Manrope',sans-serif;font-size:14px;transition:all .2s;
+}
+.fld input:focus{outline:none;border-color:var(--accent);background:var(--bg3);box-shadow:0 0 0 3px var(--accent-glow)}
+.fld input::placeholder{color:var(--text4)}
+.asub{
+  padding:13px;background:var(--accent);color:var(--bg);
+  border:none;border-radius:12px;cursor:pointer;
+  font-family:'Manrope',sans-serif;font-size:14px;font-weight:800;
+  transition:all .2s;
+}
+.asub:hover{background:var(--accent2);transform:translateY(-1px);box-shadow:0 6px 20px var(--accent-glow)}
+.aerr{
+  padding:10px 14px;background:rgba(248,113,113,.08);
+  border:1px solid rgba(248,113,113,.25);border-radius:8px;
+  color:var(--red);font-size:13px;display:none;
+}
+
+/* Orders */
+.onil{text-align:center;padding:40px;color:var(--text3)}
+.onil .big{font-size:48px;display:block;margin-bottom:12px;opacity:.25}
+.ocard{border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:12px}
+.ocard-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:13px 16px;background:var(--bg2);gap:10px;flex-wrap:wrap;
+  border-bottom:1px solid var(--border);
+}
+.oid{font-family:'Space Grotesk',sans-serif;font-size:12px;color:var(--text3)}
+.odate{font-size:12px;color:var(--text3)}
+.ostatus{
+  padding:3px 10px;border-radius:40px;font-size:10px;font-weight:700;
+  letter-spacing:1.5px;text-transform:uppercase;
+  background:rgba(110,231,183,.08);color:var(--accent);
+  border:1px solid rgba(110,231,183,.2);font-family:'Syne',sans-serif;
+}
+.ocard-body{padding:14px 16px}
+.orow{display:flex;justify-content:space-between;padding:3px 0;font-size:13px;color:var(--text2)}
+.otot{
+  display:flex;justify-content:space-between;align-items:center;
+  padding-top:12px;margin-top:8px;border-top:1px solid var(--border);
+}
+.otot-lbl{font-size:11px;color:var(--text4);text-transform:uppercase;letter-spacing:1px}
+.otot-val{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--accent)}
+
+/* ── TOASTS ── */
+.toastwrap{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+  z-index:9999;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;
+}
+.titem{
+  display:flex;align-items:center;gap:10px;
+  padding:11px 20px;border-radius:40px;
+  font-size:13px;font-weight:600;white-space:nowrap;
+  animation:tIn .3s var(--ease);pointer-events:auto;
+  font-family:'Manrope',sans-serif;border:1px solid;
+  backdrop-filter:blur(16px);
+}
+@keyframes tIn{from{opacity:0;transform:translateY(20px) scale(.9)}to{opacity:1;transform:none}}
+.titem.ok{background:rgba(110,231,183,.12);border-color:rgba(110,231,183,.3);color:var(--accent)}
+.titem.err{background:rgba(248,113,113,.12);border-color:rgba(248,113,113,.3);color:var(--red)}
+.titem.ok::before{content:'✓';font-weight:800}
+.titem.err::before{content:'✕';font-weight:800}
+
+/* ── FOOTER ── */
+footer{background:var(--bg1);border-top:1px solid var(--border);padding:52px 28px 32px}
+.footer-in{max-width:1380px;margin:0 auto}
+.ftop{display:flex;justify-content:space-between;gap:40px;margin-bottom:40px;flex-wrap:wrap}
+.fbrand .flogo{
+  font-family:'Syne',sans-serif;font-size:26px;font-weight:800;
+  color:var(--text);display:block;margin-bottom:10px;letter-spacing:-1px;
+}
+.fbrand .flogo span{color:var(--accent)}
+.ftagline{font-size:13px;color:var(--text3);max-width:210px;line-height:1.6;font-weight:300}
+.fcols{display:flex;gap:48px;flex-wrap:wrap}
+.fcol h4{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--text4);margin-bottom:14px;font-family:'Syne',sans-serif}
+.fcol ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+.fcol li{font-size:13px;color:var(--text4);font-weight:300}
+.fbot{
+  display:flex;justify-content:space-between;align-items:center;
+  padding-top:24px;border-top:1px solid var(--border);font-size:12px;
+  flex-wrap:wrap;gap:10px;
+}
+.fcopy{color:var(--text4)}
+.ftech{color:var(--text4);font-family:'Space Grotesk',sans-serif;font-size:11px}
+
+/* ── RESPONSIVE ── */
+@media(max-width:1024px){
+  .hero{grid-template-columns:1fr 1fr}
+  .hero-main{grid-column:1/3}
+  .hero-h1{font-size:38px}
+}
+@media(max-width:760px){
+  .hero{grid-template-columns:1fr;padding:0 16px}
+  .hero-main{grid-column:1/2}
+  .hero-h1{font-size:30px;letter-spacing:-1px}
+  .hero-main-content{padding:28px 24px}
+  .hero-stat{gap:10px}
+  .hstat{padding:10px 12px}
+  .nav-links{display:none}
+  .fbar,.grid-wrap{padding:0 16px}
+  #catalog{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+  .pcard-media{height:180px}
+  .drawer{width:100%;max-width:420px}
+  .ftop{flex-direction:column}
+  .fbar-right{flex-wrap:wrap}
+}
+@media(max-width:480px){
+  .nav-wrap{padding:0 14px;gap:10px}
+  .cur-toggle .ct-btn{padding:6px 9px;font-size:10px}
+  .hero{margin-top:14px}
+  #catalog{grid-template-columns:1fr 1fr;gap:10px}
+  .pcard-body{padding:13px 14px 16px}
+  .pcard-name{font-size:15px}
+  .price-now{font-size:17px}
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur2"></div>
+
+<!-- TICKER -->
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-inner">
+    <span class="ticker-item">Бесплатная доставка от 5 000 ₽</span><span class="ticker-dot">◆</span>
+    <span class="ticker-item">Гарантия возврата 30 дней</span><span class="ticker-dot">◆</span>
+    <span class="ticker-item">Поддержка 24 / 7</span><span class="ticker-dot">◆</span>
+    <span class="ticker-item">4 валюты: RUB · USD · EUR · CNY</span><span class="ticker-dot">◆</span>
+    <span class="ticker-item">Новинки каждую неделю</span><span class="ticker-dot">◆</span>
+    <span class="ticker-item">Бесплатная доставка от 5 000 ₽</span><span class="ticker-dot">◆</span>
+    <span class="ticker-item">Гарантия возврата 30 дней</span><span class="ticker-dot">◆</span>
+    <span class="ticker-item">Поддержка 24 / 7</span><span class="ticker-dot">◆</span>
+    <span class="ticker-item">4 валюты: RUB · USD · EUR · CNY</span><span class="ticker-dot">◆</span>
+    <span class="ticker-item">Новинки каждую неделю</span><span class="ticker-dot">◆</span>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-wrap">
+    <a class="logo" href="#">MER<span>X</span></a>
+    <div class="nav-links">
+      <button class="nlink on" data-cat="all">Все</button>
+      <button class="nlink" data-cat="Электроника">Электроника</button>
+      <button class="nlink" data-cat="Книги">Книги</button>
+      <button class="nlink" data-cat="Мебель">Мебель</button>
+    </div>
+    <div class="nav-search">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="search" placeholder="Поиск товаров...">
+    </div>
+    <div class="nav-right">
+      <div class="cur-toggle" id="cur-toggle">
+        <button class="ct-btn on" data-c="RUB">RUB</button>
+        <button class="ct-btn" data-c="USD">USD</button>
+        <button class="ct-btn" data-c="EUR">EUR</button>
+        <button class="ct-btn" data-c="CNY">CNY</button>
+      </div>
+      <button class="nbtn" id="orders-btn" title="Заказы">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
+      </button>
+      <button class="nbtn" id="cart-btn" title="Корзина">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <span class="nbadge" id="cart-count">0</span>
+      </button>
+      <div id="ui-user" style="display:none" class="user-row">
+        <div class="uavatar" id="ui-avatar"></div>
+        <span class="uname" id="ui-uname"></span>
+        <button class="uout" id="logout-btn">Выйти</button>
+      </div>
+      <button class="signin-btn" id="auth-btn">Войти</button>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-main">
+    <img src="" style="display:none" alt="hero" loading="eager">
+    <div class="hero-main-content">
+      <div class="hero-eyebrow">Коллекция 2026</div>
+      <h1 class="hero-h1">Технологии.<br>Стиль. <span class="hi">Будущее.</span></h1>
+      <p class="hero-sub">Мультивалютный магазин с лучшими товарами — цены автоматически пересчитываются в вашей валюте.</p>
+      <div class="hero-btns">
+        <button class="hbtn-p" onclick="document.getElementById('catalog-anchor').scrollIntoView({behavior:'smooth'})">Смотреть каталог →</button>
+        <button class="hbtn-s" id="hero-reg">Создать аккаунт</button>
+      </div>
+    </div>
+    <div class="hero-stat">
+      <div class="hstat"><div class="hstat-n">12+</div><div class="hstat-l">Товаров</div></div>
+      <div class="hstat"><div class="hstat-n">4</div><div class="hstat-l">Валюты</div></div>
+      <div class="hstat"><div class="hstat-n" id="stat-orders">0</div><div class="hstat-l">Заказов</div></div>
+    </div>
+  </div>
+  <div class="hero-card" onclick="setCategory('Электроника')">
+    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMjAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iIzBhMTQyOCIvPjxyZWN0IHg9IjIwIiB5PSIzMCIgd2lkdGg9IjE4MCIgaGVpZ2h0PSIxMjAiIHJ4PSI4IiBmaWxsPSIjMTExZjM1IiBzdHJva2U9IiMxYTMwNTAiIHN0cm9rZS13aWR0aD0iMSIvPjxyZWN0IHg9IjMwIiB5PSI0MCIgd2lkdGg9IjE2MCIgaGVpZ2h0PSIxMDAiIHJ4PSI1IiBmaWxsPSIjMGExNTI1Ii8+PHJlY3QgeD0iMzUiIHk9IjQ4IiB3aWR0aD0iODAiIGhlaWdodD0iNSIgcng9IjIiIGZpbGw9IiM0YWRlODAiIG9wYWNpdHk9Ii44Ii8+PHJlY3QgeD0iMzUiIHk9IjU4IiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjUiIHJ4PSIyIiBmaWxsPSIjNjBhNWZhIiBvcGFjaXR5PSIuNyIvPjxyZWN0IHg9IjM1IiB5PSI2OCIgd2lkdGg9IjkwIiBoZWlnaHQ9IjUiIHJ4PSIyIiBmaWxsPSIjYTc4YmZhIiBvcGFjaXR5PSIuNiIvPjxyZWN0IHg9IjM1IiB5PSI3OCIgd2lkdGg9IjExMCIgaGVpZ2h0PSI1IiByeD0iMiIgZmlsbD0iI2ZiYmYyNCIgb3BhY2l0eT0iLjYiLz48cmVjdCB4PSIzNSIgeT0iODgiIHdpZHRoPSI3MCIgaGVpZ2h0PSI1IiByeD0iMiIgZmlsbD0iIzRhZGU4MCIgb3BhY2l0eT0iLjUiLz48Y2lyY2xlIGN4PSIzMDAiIGN5PSI4MCIgcj0iNTAiIGZpbGw9IiMxMTFmMzUiIHN0cm9rZT0iIzFhMzA1MCIgc3Ryb2tlLXdpZHRoPSIxIi8+PGNpcmNsZSBjeD0iMzAwIiBjeT0iODAiIHI9IjM4IiBmaWxsPSIjMGExNTI1Ii8+PGNpcmNsZSBjeD0iMzAwIiBjeT0iODAiIHI9IjI0IiBmaWxsPSIjMDcwZTE4Ii8+PGNpcmNsZSBjeD0iMzAwIiBjeT0iODAiIHI9IjEyIiBmaWxsPSIjMDQwODEwIi8+PGVsbGlwc2UgY3g9IjI5MiIgY3k9IjcyIiByeD0iNiIgcnk9IjQiIGZpbGw9InJnYmEoOTYsMTY1LDI1MCwuMTUpIiB0cmFuc2Zvcm09InJvdGF0ZSgtMjAsMjkyLDcyKSIvPjxyZWN0IHg9IjIyMCIgeT0iMTUwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjMwIiByeD0iOCIgZmlsbD0iIzExMWYzNSIgc3Ryb2tlPSIjMWEzMDUwIiBzdHJva2Utd2lkdGg9IjEiLz48cmVjdCB4PSIyMzAiIHk9IjE1NyIgd2lkdGg9IjE4IiBoZWlnaHQ9IjEyIiByeD0iMyIgZmlsbD0iIzFhMmE0MCIvPjxyZWN0IHg9IjI1MiIgeT0iMTU3IiB3aWR0aD0iMTgiIGhlaWdodD0iMTIiIHJ4PSIzIiBmaWxsPSIjNGFkZTgwIiBvcGFjaXR5PSIuNSIvPjxyZWN0IHg9IjI3NCIgeT0iMTU3IiB3aWR0aD0iMTgiIGhlaWdodD0iMTIiIHJ4PSIzIiBmaWxsPSIjMWEyYTQwIi8+PHJlY3QgeD0iMjk2IiB5PSIxNTciIHdpZHRoPSIxOCIgaGVpZ2h0PSIxMiIgcng9IjMiIGZpbGw9IiM2MGE1ZmEiIG9wYWNpdHk9Ii40Ii8+PC9zdmc+" alt="electronics" loading="lazy">
+    <span class="hcard-badge hb-green">В наличии</span>
+    <div class="hero-card-content">
+      <div class="hcard-label">Категория</div>
+      <div class="hcard-title">Электроника</div>
+      <div class="hcard-price">от 3 490 ₽</div>
+    </div>
+  </div>
+  <div class="hero-card" onclick="setCategory('Книги')">
+    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMjAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iIzEwMGExYSIvPjxyZWN0IHg9IjYwIiB5PSIyNSIgd2lkdGg9Ijg1IiBoZWlnaHQ9IjE1NSIgcng9IjQiIGZpbGw9IiMxYTBkMjgiIHN0cm9rZT0iIzJhMWE0MCIgc3Ryb2tlLXdpZHRoPSIxIi8+PHJlY3QgeD0iNjgiIHk9IjMzIiB3aWR0aD0iNjkiIGhlaWdodD0iMTM5IiByeD0iMyIgZmlsbD0iIzE0MGEyMCIvPjx0ZXh0IHg9IjEwMiIgeT0iMTAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjYTc4YmZhIiBmb250LXNpemU9IjI4IiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXdlaWdodD0iYm9sZCIgb3BhY2l0eT0iLjgiPkpTPC90ZXh0PjxyZWN0IHg9IjE1NSIgeT0iMzUiIHdpZHRoPSI3NSIgaGVpZ2h0PSIxNDUiIHJ4PSI0IiBmaWxsPSIjMGQxYTBkIiBzdHJva2U9IiMxYTMwMTgiIHN0cm9rZS13aWR0aD0iMSIvPjxyZWN0IHg9IjE2MyIgeT0iNDMiIHdpZHRoPSI1OSIgaGVpZ2h0PSIxMjkiIHJ4PSIzIiBmaWxsPSIjMGExNDA4Ii8+PHRleHQgeD0iMTkyIiB5PSIxMDgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM0YWRlODAiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIG9wYWNpdHk9Ii43Ij57IH08L3RleHQ+PHJlY3QgeD0iMjQwIiB5PSIyMCIgd2lkdGg9IjgwIiBoZWlnaHQ9IjE2MCIgcng9IjQiIGZpbGw9IiMwZDE4MjgiIHN0cm9rZT0iIzFhMmE0MCIgc3Ryb2tlLXdpZHRoPSIxIi8+PHJlY3QgeD0iMjQ4IiB5PSIyOCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjE0NCIgcng9IjMiIGZpbGw9IiMwYTEyMjAiLz48dGV4dCB4PSIyODAiIHk9IjExMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzYwYTVmYSIgZm9udC1zaXplPSIxOCIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC13ZWlnaHQ9ImJvbGQiIG9wYWNpdHk9Ii43Ij4mbHQ7LyZndDs8L3RleHQ+PHJlY3QgeD0iMzMwIiB5PSI0MCIgd2lkdGg9IjMwIiBoZWlnaHQ9IjE0MCIgcng9IjMiIGZpbGw9IiMxZTBlMGUiIHN0cm9rZT0iIzNhMWExYSIgc3Ryb2tlLXdpZHRoPSIxIi8+PHJlY3QgeD0iMzM2IiB5PSI0OCIgd2lkdGg9IjE4IiBoZWlnaHQ9IjEyNCIgcng9IjIiIGZpbGw9IiMxODBhMGEiLz48Y2lyY2xlIGN4PSIzNDUiIGN5PSIxMjAiIHI9IjEyIiBmaWxsPSJyZ2JhKDI0OCwxMTMsMTEzLC4xNSkiIHN0cm9rZT0icmdiYSgyNDgsMTEzLDExMywuMikiIHN0cm9rZS13aWR0aD0iMSIvPjx0ZXh0IHg9IjM0NSIgeT0iMTI0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjZjg3MTcxIiBmb250LXNpemU9IjkiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBvcGFjaXR5PSIuNyI+LTMwJTwvdGV4dD48L3N2Zz4=" alt="books" loading="lazy">
+    <span class="hcard-badge hb-purple">Бестселлеры</span>
+    <div class="hero-card-content">
+      <div class="hcard-label">Категория</div>
+      <div class="hcard-title">Книги и Мебель</div>
+      <div class="hcard-price">от 890 ₽</div>
+    </div>
+  </div>
+</div>
+
+<!-- FILTER BAR -->
+<div class="fbar" id="catalog-anchor">
+  <div class="fbar-cats" id="fcats">
+    <button class="fcb on" data-cat="all">Все товары <span>12</span></button>
+    <button class="fcb" data-cat="Электроника">Электроника <span>6</span></button>
+    <button class="fcb" data-cat="Книги">Книги <span>3</span></button>
+    <button class="fcb" data-cat="Мебель">Мебель <span>3</span></button>
+  </div>
+  <div class="fbar-right">
+    <div class="prange-box">
+      <label>Цена до</label>
+      <input type="range" id="price-range" min="500" max="89990" step="500" value="89990">
+      <span class="prange-val" id="price-val">89 990 ₽</span>
+    </div>
+    <select class="sort-box" id="sort-sel">
+      <option value="">По умолчанию</option>
+      <option value="asc">Цена ↑</option>
+      <option value="desc">Цена ↓</option>
+      <option value="name">А — Я</option>
+      <option value="rating">По рейтингу</option>
+    </select>
+    <div class="vtoggle">
+      <button class="vtbtn on" id="vg">⊞</button>
+      <button class="vtbtn" id="vl">☰</button>
+    </div>
+  </div>
+</div>
+
+<!-- CATALOG -->
+<div class="grid-wrap">
+  <div class="grid-head">
+    <div>
+      <span class="grid-title">Каталог</span>
+      <span class="grid-count" id="grid-count"></span>
+    </div>
+  </div>
+  <div id="catalog"></div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-in">
+    <div class="ftop">
+      <div class="fbrand">
+        <span class="flogo">MER<span>X</span></span>
+        <span class="ftagline">Мультивалютный интернет-магазин нового поколения. Учебный проект 2026.</span>
+      </div>
+      <div class="fcols">
+        <div class="fcol"><h4>Магазин</h4><ul><li>Каталог</li><li>Новинки</li><li>Скидки</li><li>Хиты</li></ul></div>
+        <div class="fcol"><h4>Сервис</h4><ul><li>Доставка</li><li>Возврат</li><li>Гарантия</li><li>Поддержка</li></ul></div>
+        <div class="fcol"><h4>Валюты</h4><ul><li>Рубли ₽</li><li>Доллары $</li><li>Евро €</li><li>Юани ¥</li></ul></div>
+      </div>
+    </div>
+    <div class="fbot">
+      <span class="fcopy">© 2026 MERX Store · ПМ.02 Курсовая работа</span>
+      <span class="ftech">HTML · CSS · JS · 5 MODULES · LOCALSTORAGE</span>
+    </div>
+  </div>
+</footer>
+
+<!-- CART DRAWER -->
+<div class="dbackdrop" id="dback"></div>
+<div class="drawer" id="drawer">
+  <div class="dhead"><h3>Корзина</h3><button class="dclose" id="dclose">✕</button></div>
+  <div class="dbody" id="dbody"></div>
+  <div class="dfoot" id="dfoot"></div>
+</div>
+
+<!-- AUTH MODAL -->
+<div class="mbg" id="auth-modal">
+  <div class="mbox mbox-sm">
+    <div class="mhead"><h3>Аккаунт</h3><button class="mclose" data-m="auth-modal">✕</button></div>
+    <div class="mbody">
+      <div class="atabs">
+        <button class="atab on" data-t="login">Войти</button>
+        <button class="atab" data-t="reg">Регистрация</button>
+      </div>
+      <div class="aform show" id="f-login">
+        <div class="fld"><label>Email</label><input type="email" id="l-em" placeholder="you@email.com"></div>
+        <div class="fld"><label>Пароль</label><input type="password" id="l-pw" placeholder="••••••"></div>
+        <div class="aerr" id="l-err"></div>
+        <button class="asub" id="l-btn">Войти в аккаунт</button>
+      </div>
+      <div class="aform" id="f-reg">
+        <div class="fld"><label>Имя</label><input type="text" id="r-nm" placeholder="Ваше имя"></div>
+        <div class="fld"><label>Email</label><input type="email" id="r-em" placeholder="you@email.com"></div>
+        <div class="fld"><label>Пароль</label><input type="password" id="r-pw" placeholder="Минимум 6 символов"></div>
+        <div class="aerr" id="r-err"></div>
+        <button class="asub" id="r-btn">Создать аккаунт</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ORDERS MODAL -->
+<div class="mbg" id="orders-modal">
+  <div class="mbox mbox-lg">
+    <div class="mhead"><h3>История заказов</h3><button class="mclose" data-m="orders-modal">✕</button></div>
+    <div class="mbody" id="orders-body"></div>
+  </div>
+</div>
+
+<div class="toastwrap" id="toastwrap"></div>
+
+<script>
+// ─── CURSOR ───────────────────────────────────
+const C1=document.getElementById('cur'),C2=document.getElementById('cur2');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  C1.style.left=mx+'px';C1.style.top=my+'px';
+});
+(function loop(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;C2.style.left=rx+'px';C2.style.top=ry+'px';requestAnimationFrame(loop)})();
+document.querySelectorAll('a,button,input,select,label').forEach(el=>{
+  el.addEventListener('mouseenter',()=>document.body.classList.add('h'));
+  el.addEventListener('mouseleave',()=>document.body.classList.remove('h'));
+});
+
+// ─── STORAGE ──────────────────────────────────
+const ST={
+  g:k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},
+  s:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}},
+  d:k=>localStorage.removeItem(k)
+};
+
+// ─── PRODUCTS (with real Unsplash images) ─────
+const PRODUCTS=[
+  {id:1,  name:'Ноутбук Pro 15',       price:89990,  cat:'Электроника', desc:'Core i5, 16GB RAM, 512GB SSD, IPS',   img:'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj4KPHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiMwZjExMTciLz4KPHJlY3QgeD0iNjAiIHk9IjYwIiB3aWR0aD0iMjgwIiBoZWlnaHQ9IjE3MCIgcng9IjEyIiBmaWxsPSIjMWUyNDMzIiBzdHJva2U9IiMyZDM1NTIiIHN0cm9rZS13aWR0aD0iMiIvPgo8cmVjdCB4PSI3NSIgeT0iNzMiIHdpZHRoPSIyNTAiIGhlaWdodD0iMTQ0IiByeD0iNiIgZmlsbD0iIzBhMGUxYSIvPgo8cmVjdCB4PSI3NSIgeT0iNzMiIHdpZHRoPSIyNTAiIGhlaWdodD0iMTQ0IiByeD0iNiIgZmlsbD0idXJsKCNsYXBfc2NyZWVuKSIvPgo8ZGVmcz4KICA8bGluZWFyR3JhZGllbnQgaWQ9ImxhcF9zY3JlZW4iIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiMxYTJhNGEiLz4KICAgIDxzdG9wIG9mZnNldD0iNTAlIiBzdG9wLWNvbG9yPSIjMGQxYjM1Ii8+CiAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMwNTBkMWYiLz4KICA8L2xpbmVhckdyYWRpZW50Pgo8L2RlZnM+CjwhLS0gQ29kZSBsaW5lcyBvbiBzY3JlZW4gLS0+CjxyZWN0IHg9IjkwIiB5PSI5MCIgd2lkdGg9IjgwIiBoZWlnaHQ9IjUiIHJ4PSIyIiBmaWxsPSIjNGFkZTgwIiBvcGFjaXR5PSIuOCIvPgo8cmVjdCB4PSI5MCIgeT0iMTAyIiB3aWR0aD0iMTMwIiBoZWlnaHQ9IjUiIHJ4PSIyIiBmaWxsPSIjNjBhNWZhIiBvcGFjaXR5PSIuNiIvPgo8cmVjdCB4PSI5MCIgeT0iMTE0IiB3aWR0aD0iMTAwIiBoZWlnaHQ9IjUiIHJ4PSIyIiBmaWxsPSIjYTc4YmZhIiBvcGFjaXR5PSIuNiIvPgo8cmVjdCB4PSI5MCIgeT0iMTI2IiB3aWR0aD0iNjAiIGhlaWdodD0iNSIgcng9IjIiIGZpbGw9IiNmNDcyYjYiIG9wYWNpdHk9Ii41Ii8+CjxyZWN0IHg9IjkwIiB5PSIxMzgiIHdpZHRoPSIxMTAiIGhlaWdodD0iNSIgcng9IjIiIGZpbGw9IiM2MGE1ZmEiIG9wYWNpdHk9Ii42Ii8+CjxyZWN0IHg9IjkwIiB5PSIxNTAiIHdpZHRoPSI5MCIgaGVpZ2h0PSI1IiByeD0iMiIgZmlsbD0iIzRhZGU4MCIgb3BhY2l0eT0iLjUiLz4KPHJlY3QgeD0iOTAiIHk9IjE2MiIgd2lkdGg9IjE0MCIgaGVpZ2h0PSI1IiByeD0iMiIgZmlsbD0iI2ZiYmYyNCIgb3BhY2l0eT0iLjUiLz4KPHJlY3QgeD0iOTAiIHk9IjE3NCIgd2lkdGg9IjcwIiBoZWlnaHQ9IjUiIHJ4PSIyIiBmaWxsPSIjYTc4YmZhIiBvcGFjaXR5PSIuNiIvPgo8cmVjdCB4PSI5MCIgeT0iMTg2IiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjUiIHJ4PSIyIiBmaWxsPSIjNjBhNWZhIiBvcGFjaXR5PSIuNCIvPgo8cmVjdCB4PSI5MCIgeT0iMTk4IiB3aWR0aD0iODUiIGhlaWdodD0iNSIgcng9IjIiIGZpbGw9IiM0YWRlODAiIG9wYWNpdHk9Ii40Ii8+CjwhLS0gS2V5Ym9hcmQgLS0+CjxyZWN0IHg9IjExNSIgeT0iMjM3IiB3aWR0aD0iMTcwIiBoZWlnaHQ9IjE4IiByeD0iNCIgZmlsbD0iIzI1MmIzZCIvPgo8cmVjdCB4PSIxNDAiIHk9IjIzMCIgd2lkdGg9IjEyMCIgaGVpZ2h0PSI4IiByeD0iMiIgZmlsbD0iIzFhMjAzMCIvPgo8IS0tIEtleXMgLS0+CjxyZWN0IHg9IjEyMCIgeT0iMjQwIiB3aWR0aD0iMTIiIGhlaWdodD0iOCIgcng9IjIiIGZpbGw9IiMxZTI0MzMiLz4KPHJlY3QgeD0iMTM1IiB5PSIyNDAiIHdpZHRoPSIxMiIgaGVpZ2h0PSI4IiByeD0iMiIgZmlsbD0iIzFlMjQzMyIvPgo8cmVjdCB4PSIxNTAiIHk9IjI0MCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjgiIHJ4PSIyIiBmaWxsPSIjMWUyNDMzIi8+CjxyZWN0IHg9IjE2NSIgeT0iMjQwIiB3aWR0aD0iMTIiIGhlaWdodD0iOCIgcng9IjIiIGZpbGw9IiMxZTI0MzMiLz4KPHJlY3QgeD0iMTgwIiB5PSIyNDAiIHdpZHRoPSIxMiIgaGVpZ2h0PSI4IiByeD0iMiIgZmlsbD0iIzFlMjQzMyIvPgo8cmVjdCB4PSIxOTUiIHk9IjI0MCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjgiIHJ4PSIyIiBmaWxsPSIjMWUyNDMzIi8+CjxyZWN0IHg9IjIxMCIgeT0iMjQwIiB3aWR0aD0iMTIiIGhlaWdodD0iOCIgcng9IjIiIGZpbGw9IiMxZTI0MzMiLz4KPHJlY3QgeD0iMjI1IiB5PSIyNDAiIHdpZHRoPSIxMiIgaGVpZ2h0PSI4IiByeD0iMiIgZmlsbD0iIzFlMjQzMyIvPgo8cmVjdCB4PSIyNDAiIHk9IjI0MCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjgiIHJ4PSIyIiBmaWxsPSIjMWUyNDMzIi8+CjxyZWN0IHg9IjI1NSIgeT0iMjQwIiB3aWR0aD0iMjAiIGhlaWdodD0iOCIgcng9IjIiIGZpbGw9IiMxZTI0MzMiLz4KPCEtLSBBcHBsZSBsb2dvIHN0eWxlIC0tPgo8Y2lyY2xlIGN4PSIyMDAiIGN5PSIxNTUiIHI9IjMiIGZpbGw9IiM0YWRlODAiIG9wYWNpdHk9Ii4zIi8+Cjwvc3ZnPg==', tag:'hot',   rating:4.8,rev:234},
+  {id:2,  name:'Смартфон X14 Ultra',   price:54990,  cat:'Электроника', desc:'6.7" AMOLED 120Hz, 200MP, 5G',         img:'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj4KPHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiMwZDBkMTQiLz4KPGRlZnM+CiAgPGxpbmVhckdyYWRpZW50IGlkPSJwaF9ib2R5IiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+CiAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjMWMxYzI4Ii8+CiAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMxMTExMTgiLz4KICA8L2xpbmVhckdyYWRpZW50PgogIDxsaW5lYXJHcmFkaWVudCBpZD0icGhfc2NyZWVuIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+CiAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjMWExYTJlIi8+CiAgICA8c3RvcCBvZmZzZXQ9IjQwJSIgc3RvcC1jb2xvcj0iIzE2MjEzZSIvPgogICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjMGYzNDYwIi8+CiAgPC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8IS0tIFBob25lIGJvZHkgLS0+CjxyZWN0IHg9IjE0MCIgeT0iMzAiIHdpZHRoPSIxMjAiIGhlaWdodD0iMjQwIiByeD0iMjQiIGZpbGw9InVybCgjcGhfYm9keSkiIHN0cm9rZT0iIzJhMmEzZSIgc3Ryb2tlLXdpZHRoPSIyIi8+CjwhLS0gU2NyZWVuIC0tPgo8cmVjdCB4PSIxNDkiIHk9IjUwIiB3aWR0aD0iMTAyIiBoZWlnaHQ9IjIwMCIgcng9IjE4IiBmaWxsPSJ1cmwoI3BoX3NjcmVlbikiLz4KPCEtLSBOb3RjaCAtLT4KPHJlY3QgeD0iMTc1IiB5PSI1NSIgd2lkdGg9IjUwIiBoZWlnaHQ9IjE0IiByeD0iNyIgZmlsbD0iIzA4MDgxMCIvPgo8Y2lyY2xlIGN4PSIyMDAiIGN5PSI2MiIgcj0iNCIgZmlsbD0iIzFhMWEyZSIvPgo8IS0tIEFwcCBncmlkIC0tPgo8cmVjdCB4PSIxNTkiIHk9IjgyIiB3aWR0aD0iMjIiIGhlaWdodD0iMjIiIHJ4PSI2IiBmaWxsPSIjNGFkZTgwIiBvcGFjaXR5PSIuOSIvPgo8cmVjdCB4PSIxODYiIHk9IjgyIiB3aWR0aD0iMjIiIGhlaWdodD0iMjIiIHJ4PSI2IiBmaWxsPSIjNjBhNWZhIiBvcGFjaXR5PSIuOSIvPgo8cmVjdCB4PSIyMTMiIHk9IjgyIiB3aWR0aD0iMjIiIGhlaWdodD0iMjIiIHJ4PSI2IiBmaWxsPSIjZjQ3MmI2IiBvcGFjaXR5PSIuOSIvPgo8cmVjdCB4PSIxNTkiIHk9IjExMCIgd2lkdGg9IjIyIiBoZWlnaHQ9IjIyIiByeD0iNiIgZmlsbD0iI2ZiYmYyNCIgb3BhY2l0eT0iLjkiLz4KPHJlY3QgeD0iMTg2IiB5PSIxMTAiIHdpZHRoPSIyMiIgaGVpZ2h0PSIyMiIgcng9IjYiIGZpbGw9IiNhNzhiZmEiIG9wYWNpdHk9Ii45Ii8+CjxyZWN0IHg9IjIxMyIgeT0iMTEwIiB3aWR0aD0iMjIiIGhlaWdodD0iMjIiIHJ4PSI2IiBmaWxsPSIjMzRkMzk5IiBvcGFjaXR5PSIuOSIvPgo8cmVjdCB4PSIxNTkiIHk9IjEzOCIgd2lkdGg9IjIyIiBoZWlnaHQ9IjIyIiByeD0iNiIgZmlsbD0iI2Y4NzE3MSIgb3BhY2l0eT0iLjkiLz4KPHJlY3QgeD0iMTg2IiB5PSIxMzgiIHdpZHRoPSIyMiIgaGVpZ2h0PSIyMiIgcng9IjYiIGZpbGw9IiM2MGE1ZmEiIG9wYWNpdHk9Ii43Ii8+CjxyZWN0IHg9IjIxMyIgeT0iMTM4IiB3aWR0aD0iMjIiIGhlaWdodD0iMjIiIHJ4PSI2IiBmaWxsPSIjZmJiZjI0IiBvcGFjaXR5PSIuNyIvPgo8IS0tIFN0YXR1cyBiYXIgaWNvbnMgLS0+CjxyZWN0IHg9IjE1NSIgeT0iMTcwIiB3aWR0aD0iODgiIGhlaWdodD0iNjAiIHJ4PSI4IiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LC4wNCkiLz4KPHJlY3QgeD0iMTYxIiB5PSIxNzgiIHdpZHRoPSI1MCIgaGVpZ2h0PSI0IiByeD0iMiIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwuMykiLz4KPHJlY3QgeD0iMTYxIiB5PSIxODYiIHdpZHRoPSIzNSIgaGVpZ2h0PSI0IiByeD0iMiIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwuMTUpIi8+CjwhLS0gSG9tZSBiYXIgLS0+CjxyZWN0IHg9IjE4MCIgeT0iMjM4IiB3aWR0aD0iNDAiIGhlaWdodD0iNCIgcng9IjIiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsLjIpIi8+CjwhLS0gQ2FtZXJhIG1vZHVsZSAtLT4KPGNpcmNsZSBjeD0iMjQ1IiBjeT0iNzUiIHI9IjEwIiBmaWxsPSIjMTUxNTIwIiBzdHJva2U9IiMyYTJhM2UiIHN0cm9rZS13aWR0aD0iMSIvPgo8Y2lyY2xlIGN4PSIyNDUiIGN5PSI3NSIgcj0iNiIgZmlsbD0iIzA1MDUwOCIgc3Ryb2tlPSIjMWExYTJlIiBzdHJva2Utd2lkdGg9IjEiLz4KPGNpcmNsZSBjeD0iMjQzIiBjeT0iNzMiIHI9IjEuNSIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwuMikiLz4KPCEtLSBTaWRlIGJ1dHRvbnMgLS0+CjxyZWN0IHg9IjEzNiIgeT0iOTAiIHdpZHRoPSI0IiBoZWlnaHQ9IjI1IiByeD0iMiIgZmlsbD0iIzFjMWMyOCIgc3Ryb2tlPSIjMmEyYTNlIiBzdHJva2Utd2lkdGg9IjEiLz4KPHJlY3QgeD0iMjYwIiB5PSI5NSIgd2lkdGg9IjQiIGhlaWdodD0iMjAiIHJ4PSIyIiBmaWxsPSIjMWMxYzI4IiBzdHJva2U9IiMyYTJhM2UiIHN0cm9rZS13aWR0aD0iMSIvPgo8L3N2Zz4=', tag:'new',   rating:4.9,rev:567},
+  {id:3,  name:'Наушники ANC Pro',     price:7990,   cat:'Электроника', desc:'Bluetooth 5.3, ANC, 40ч батарея',      img:'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj4KPHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiMwYTBhMTAiLz4KPGRlZnM+CiAgPHJhZGlhbEdyYWRpZW50IGlkPSJocF9nbG93IiBjeD0iNTAlIiBjeT0iNTAlIiByPSI1MCUiPgogICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzRhZGU4MCIgc3RvcC1vcGFjaXR5PSIuMTUiLz4KICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0idHJhbnNwYXJlbnQiLz4KICA8L3JhZGlhbEdyYWRpZW50Pgo8L2RlZnM+CjxlbGxpcHNlIGN4PSIyMDAiIGN5PSIxNTAiIHJ4PSIxNDAiIHJ5PSIxNDAiIGZpbGw9InVybCgjaHBfZ2xvdykiLz4KPCEtLSBMZWZ0IGN1cCAtLT4KPGVsbGlwc2UgY3g9IjEzMCIgY3k9IjE1NSIgcng9IjUyIiByeT0iNjUiIGZpbGw9IiMxNjE4MjAiIHN0cm9rZT0iIzJhMmQ0MCIgc3Ryb2tlLXdpZHRoPSIyIi8+CjxlbGxpcHNlIGN4PSIxMzAiIGN5PSIxNTUiIHJ4PSI0MiIgcnk9IjU1IiBmaWxsPSIjMGYxMDE1IiBzdHJva2U9IiMxZTIwMzAiIHN0cm9rZS13aWR0aD0iMSIvPgo8IS0tIEN1c2hpb24gZGV0YWlsIGxlZnQgLS0+CjxlbGxpcHNlIGN4PSIxMzAiIGN5PSIxNTUiIHJ4PSIzMiIgcnk9IjQ0IiBmaWxsPSIjMWExZDI4IiBvcGFjaXR5PSIuOCIvPgo8ZWxsaXBzZSBjeD0iMTI1IiBjeT0iMTQ4IiByeD0iMTgiIHJ5PSIyNCIgZmlsbD0icmdiYSg3NCwyMjIsMTI4LC4wNikiLz4KPCEtLSBSaWdodCBjdXAgLS0+CjxlbGxpcHNlIGN4PSIyNzAiIGN5PSIxNTUiIHJ4PSI1MiIgcnk9IjY1IiBmaWxsPSIjMTYxODIwIiBzdHJva2U9IiMyYTJkNDAiIHN0cm9rZS13aWR0aD0iMiIvPgo8ZWxsaXBzZSBjeD0iMjcwIiBjeT0iMTU1IiByeD0iNDIiIHJ5PSI1NSIgZmlsbD0iIzBmMTAxNSIgc3Ryb2tlPSIjMWUyMDMwIiBzdHJva2Utd2lkdGg9IjEiLz4KPGVsbGlwc2UgY3g9IjI3MCIgY3k9IjE1NSIgcng9IjMyIiByeT0iNDQiIGZpbGw9IiMxYTFkMjgiIG9wYWNpdHk9Ii44Ii8+CjxlbGxpcHNlIGN4PSIyNjUiIGN5PSIxNDgiIHJ4PSIxOCIgcnk9IjI0IiBmaWxsPSJyZ2JhKDc0LDIyMiwxMjgsLjA2KSIvPgo8IS0tIEhlYWRiYW5kIC0tPgo8cGF0aCBkPSJNMTMwIDEwNSBRMjAwIDQ1IDI3MCAxMDUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzJhMmQ0MCIgc3Ryb2tlLXdpZHRoPSIxOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CjxwYXRoIGQ9Ik0xMzAgMTA1IFEyMDAgNDUgMjcwIDEwNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMTYxODIwIiBzdHJva2Utd2lkdGg9IjEyIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPHBhdGggZD0iTTEzMCAxMDUgUTIwMCA0OCAyNzAgMTA1IiBmaWxsPSJub25lIiBzdHJva2U9IiM0YWRlODAiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIuNCIvPgo8IS0tIEFybSBsZWZ0IC0tPgo8cmVjdCB4PSIxMTMiIHk9IjEwMCIgd2lkdGg9IjIyIiBoZWlnaHQ9IjQ1IiByeD0iOCIgZmlsbD0iIzFhMWQyOCIgc3Ryb2tlPSIjMmEyZDQwIiBzdHJva2Utd2lkdGg9IjEuNSIvPgo8IS0tIEFybSByaWdodCAtLT4KPHJlY3QgeD0iMjY1IiB5PSIxMDAiIHdpZHRoPSIyMiIgaGVpZ2h0PSI0NSIgcng9IjgiIGZpbGw9IiMxYTFkMjgiIHN0cm9rZT0iIzJhMmQ0MCIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KPCEtLSBMRUQgYWNjZW50IGxlZnQgLS0+CjxjaXJjbGUgY3g9IjEwOCIgY3k9IjE1NSIgcj0iNCIgZmlsbD0iIzRhZGU4MCIgb3BhY2l0eT0iLjciLz4KPGNpcmNsZSBjeD0iMTA4IiBjeT0iMTU1IiByPSI3IiBmaWxsPSIjNGFkZTgwIiBvcGFjaXR5PSIuMTUiLz4KPCEtLSBMRUQgYWNjZW50IHJpZ2h0IC0tPgo8Y2lyY2xlIGN4PSIyOTIiIGN5PSIxNTUiIHI9IjQiIGZpbGw9IiM0YWRlODAiIG9wYWNpdHk9Ii43Ii8+CjxjaXJjbGUgY3g9IjI5MiIgY3k9IjE1NSIgcj0iNyIgZmlsbD0iIzRhZGU4MCIgb3BhY2l0eT0iLjE1Ii8+CjwhLS0gTG9nbyAtLT4KPGNpcmNsZSBjeD0iMTMwIiBjeT0iMjAwIiByPSI4IiBmaWxsPSIjMGYxMDE1IiBzdHJva2U9IiMyYTJkNDAiIHN0cm9rZS13aWR0aD0iMSIvPgo8dGV4dCB4PSIxMzAiIHk9IjIwNCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzRhZGU4MCIgZm9udC1zaXplPSI4IiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXdlaWdodD0iYm9sZCI+TjwvdGV4dD4KPC9zdmc+', tag:null,   rating:4.7,rev:189},
+  {id:4,  name:'Монитор 4K 27"',       price:34990,  cat:'Электроника', desc:'IPS, 144Hz, HDR600, USB-C 96W',        img:'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj4KPHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiMwODBjMTIiLz4KPGRlZnM+CiAgPGxpbmVhckdyYWRpZW50IGlkPSJtb25fc2NyZWVuIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+CiAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjMGQxYjJhIi8+CiAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMwNTBkMTgiLz4KICA8L2xpbmVhckdyYWRpZW50Pgo8L2RlZnM+CjwhLS0gTW9uaXRvciBib2R5IC0tPgo8cmVjdCB4PSI0MCIgeT0iMzAiIHdpZHRoPSIzMjAiIGhlaWdodD0iMjAwIiByeD0iMTAiIGZpbGw9IiMxMDE0MTgiIHN0cm9rZT0iIzFlMjUzMCIgc3Ryb2tlLXdpZHRoPSIyIi8+CjwhLS0gU2NyZWVuIGJlemVsIC0tPgo8cmVjdCB4PSI1MCIgeT0iNDAiIHdpZHRoPSIzMDAiIGhlaWdodD0iMTgwIiByeD0iNyIgZmlsbD0idXJsKCNtb25fc2NyZWVuKSIvPgo8IS0tIFNjcmVlbiBjb250ZW50IC0gY29kZSBlZGl0b3IgLS0+CjxyZWN0IHg9IjU1IiB5PSI0NSIgd2lkdGg9IjI5MCIgaGVpZ2h0PSIxNzAiIHJ4PSI1IiBmaWxsPSIjMGEwZTE0Ii8+CjwhLS0gTGluZSBudW1iZXJzIC0tPgo8cmVjdCB4PSI1OCIgeT0iNTAiIHdpZHRoPSIyMCIgaGVpZ2h0PSIxNjAiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsLjAyKSIvPgo8IS0tIENvZGUgbGluZXMgLS0+CjxyZWN0IHg9Ijg1IiB5PSI1OCIgd2lkdGg9IjEyMCIgaGVpZ2h0PSI0IiByeD0iMiIgZmlsbD0iIzRhZGU4MCIgb3BhY2l0eT0iLjgiLz4KPHJlY3QgeD0iODUiIHk9IjY4IiB3aWR0aD0iODAiIGhlaWdodD0iNCIgcng9IjIiIGZpbGw9IiM2MGE1ZmEiIG9wYWNpdHk9Ii43Ii8+CjxyZWN0IHg9Ijk1IiB5PSI3OCIgd2lkdGg9IjEwMCIgaGVpZ2h0PSI0IiByeD0iMiIgZmlsbD0iI2E3OGJmYSIgb3BhY2l0eT0iLjciLz4KPHJlY3QgeD0iOTUiIHk9Ijg4IiB3aWR0aD0iNjAiIGhlaWdodD0iNCIgcng9IjIiIGZpbGw9IiNmYmJmMjQiIG9wYWNpdHk9Ii43Ii8+CjxyZWN0IHg9Ijk1IiB5PSI5OCIgd2lkdGg9IjE0MCIgaGVpZ2h0PSI0IiByeD0iMiIgZmlsbD0iI2Y0NzJiNiIgb3BhY2l0eT0iLjYiLz4KPHJlY3QgeD0iODUiIHk9IjEwOCIgd2lkdGg9IjkwIiBoZWlnaHQ9IjQiIHJ4PSIyIiBmaWxsPSIjNjBhNWZhIiBvcGFjaXR5PSIuNyIvPgo8cmVjdCB4PSI4NSIgeT0iMTE4IiB3aWR0aD0iMTEwIiBoZWlnaHQ9IjQiIHJ4PSIyIiBmaWxsPSIjNGFkZTgwIiBvcGFjaXR5PSIuNiIvPgo8cmVjdCB4PSI5NSIgeT0iMTI4IiB3aWR0aD0iNzUiIGhlaWdodD0iNCIgcng9IjIiIGZpbGw9IiNhNzhiZmEiIG9wYWNpdHk9Ii42Ii8+CjxyZWN0IHg9Ijk1IiB5PSIxMzgiIHdpZHRoPSIxMzAiIGhlaWdodD0iNCIgcng9IjIiIGZpbGw9IiNmYmJmMjQiIG9wYWNpdHk9Ii41Ii8+CjxyZWN0IHg9Ijg1IiB5PSIxNDgiIHdpZHRoPSI4NSIgaGVpZ2h0PSI0IiByeD0iMiIgZmlsbD0iI2Y0NzJiNiIgb3BhY2l0eT0iLjUiLz4KPHJlY3QgeD0iODUiIHk9IjE1OCIgd2lkdGg9IjEwMCIgaGVpZ2h0PSI0IiByeD0iMiIgZmlsbD0iIzYwYTVmYSIgb3BhY2l0eT0iLjYiLz4KPHJlY3QgeD0iOTUiIHk9IjE2OCIgd2lkdGg9IjExNSIgaGVpZ2h0PSI0IiByeD0iMiIgZmlsbD0iIzRhZGU4MCIgb3BhY2l0eT0iLjUiLz4KPHJlY3QgeD0iOTUiIHk9IjE3OCIgd2lkdGg9IjU1IiBoZWlnaHQ9IjQiIHJ4PSIyIiBmaWxsPSIjYTc4YmZhIiBvcGFjaXR5PSIuNSIvPgo8cmVjdCB4PSI4NSIgeT0iMTg4IiB3aWR0aD0iOTUiIGhlaWdodD0iNCIgcng9IjIiIGZpbGw9IiNmYmJmMjQiIG9wYWNpdHk9Ii40Ii8+CjwhLS0gQ3Vyc29yIGJsaW5rIC0tPgo8cmVjdCB4PSIyNDUiIHk9IjU4IiB3aWR0aD0iMiIgaGVpZ2h0PSIxNCIgcng9IjEiIGZpbGw9IiM0YWRlODAiIG9wYWNpdHk9Ii45Ii8+CjwhLS0gU3RhbmQgLS0+CjxyZWN0IHg9IjE4NSIgeT0iMjMwIiB3aWR0aD0iMzAiIGhlaWdodD0iMzAiIHJ4PSI0IiBmaWxsPSIjMGQxMDE0Ii8+CjxyZWN0IHg9IjE1NSIgeT0iMjU4IiB3aWR0aD0iOTAiIGhlaWdodD0iMTAiIHJ4PSI1IiBmaWxsPSIjMGQxMDE0IiBzdHJva2U9IiMxZTI1MzAiIHN0cm9rZS13aWR0aD0iMSIvPgo8IS0tIFJHQiB1bmRlciBnbG93IC0tPgo8cmVjdCB4PSI1MCIgeT0iMjI2IiB3aWR0aD0iMzAwIiBoZWlnaHQ9IjQiIHJ4PSIyIiBmaWxsPSIjNGFkZTgwIiBvcGFjaXR5PSIuMTUiLz4KPC9zdmc+', tag:'hot',   rating:4.8,rev:312},
+  {id:5,  name:'Клавиатура Mech RGB',  price:6990,   cat:'Электроника', desc:'Mechanical Brown, RGB, USB-C',         img:'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj4KPHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiMwOTA5MTAiLz4KPGRlZnM+CiAgPHJhZGlhbEdyYWRpZW50IGlkPSJrZXlfZ2xvdyIgY3g9IjUwJSIgY3k9IjYwJSIgcj0iNjAlIj4KICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNhNzhiZmEiIHN0b3Atb3BhY2l0eT0iLjIiLz4KICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0idHJhbnNwYXJlbnQiLz4KICA8L3JhZGlhbEdyYWRpZW50Pgo8L2RlZnM+CjxlbGxpcHNlIGN4PSIyMDAiIGN5PSIxODAiIHJ4PSIxODAiIHJ5PSI4MCIgZmlsbD0idXJsKCNrZXlfZ2xvdykiLz4KPCEtLSBLZXlib2FyZCBiYXNlIC0tPgo8cmVjdCB4PSI0MCIgeT0iMTAwIiB3aWR0aD0iMzIwIiBoZWlnaHQ9IjE0MCIgcng9IjEyIiBmaWxsPSIjMTExMTE4IiBzdHJva2U9IiMxZTFlMmEiIHN0cm9rZS13aWR0aD0iMiIvPgo8cmVjdCB4PSI0OCIgeT0iMTA4IiB3aWR0aD0iMzA0IiBoZWlnaHQ9IjEyNCIgcng9IjkiIGZpbGw9IiMwZDBkMTQiLz4KPCEtLSBLZXkgcm93cyAtIFJvdyAxIChmdW5jdGlvbikgLS0+CjxyZWN0IHg9IjU1IiB5PSIxMTUiIHdpZHRoPSIyMCIgaGVpZ2h0PSIxNCIgcng9IjMiIGZpbGw9IiMxYTFhMjgiIHN0cm9rZT0iIzI1MjUzNSIgc3Ryb2tlLXdpZHRoPSIxIi8+CjxyZWN0IHg9IjgwIiB5PSIxMTUiIHdpZHRoPSIyMCIgaGVpZ2h0PSIxNCIgcng9IjMiIGZpbGw9IiMxYTFhMjgiIHN0cm9rZT0iIzI1MjUzNSIgc3Ryb2tlLXdpZHRoPSIxIi8+CjxyZWN0IHg9IjEwNSIgeT0iMTE1IiB3aWR0aD0iMjAiIGhlaWdodD0iMTQiIHJ4PSIzIiBmaWxsPSIjMWExYTI4IiBzdHJva2U9IiMyNTI1MzUiIHN0cm9rZS13aWR0aD0iMSIvPgo8cmVjdCB4PSIxMzAiIHk9IjExNSIgd2lkdGg9IjIwIiBoZWlnaHQ9IjE0IiByeD0iMyIgZmlsbD0iIzFhMWEyOCIgc3Ryb2tlPSIjMjUyNTM1IiBzdHJva2Utd2lkdGg9IjEiLz4KPHJlY3QgeD0iMTY1IiB5PSIxMTUiIHdpZHRoPSIyMCIgaGVpZ2h0PSIxNCIgcng9IjMiIGZpbGw9IiMxYTFhMjgiIHN0cm9rZT0iIzI1MjUzNSIgc3Ryb2tlLXdpZHRoPSIxIi8+CjxyZWN0IHg9IjE5MCIgeT0iMTE1IiB3aWR0aD0iMjAiIGhlaWdodD0iMTQiIHJ4PSIzIiBmaWxsPSIjMWExYTI4IiBzdHJva2U9IiMyNTI1MzUiIHN0cm9rZS13aWR0aD0iMSIvPgo8cmVjdCB4PSIyMTUiIHk9IjExNSIgd2lkdGg9IjIwIiBoZWlnaHQ9IjE0IiByeD0iMyIgZmlsbD0iIzFhMWEyOCIgc3Ryb2tlPSIjMjUyNTM1IiBzdHJva2Utd2lkdGg9IjEiLz4KPHJlY3QgeD0iMjQwIiB5PSIxMTUiIHdpZHRoPSIyMCIgaGVpZ2h0PSIxNCIgcng9IjMiIGZpbGw9IiMxYTFhMjgiIHN0cm9rZT0iIzI1MjUzNSIgc3Ryb2tlLXdpZHRoPSIxIi8+CjxyZWN0IHg9IjI3NSIgeT0iMTE1IiB3aWR0aD0iMjAiIGhlaWdodD0iMTQiIHJ4PSIzIiBmaWxsPSIjMWExYTI4IiBzdHJva2U9IiMyNTI1MzUiIHN0cm9rZS13aWR0aD0iMSIvPgo8cmVjdCB4PSIzMDAiIHk9IjExNSIgd2lkdGg9IjIwIiBoZWlnaHQ9IjE0IiByeD0iMyIgZmlsbD0iIzFhMWEyOCIgc3Ryb2tlPSIjMjUyNTM1IiBzdHJva2Utd2lkdGg9IjEiLz4KPHJlY3QgeD0iMzI1IiB5PSIxMTUiIHdpZHRoPSIyMiIgaGVpZ2h0PSIxNCIgcng9IjMiIGZpbGw9IiMxYTFhMjgiIHN0cm9rZT0iIzI1MjUzNSIgc3Ryb2tlLXdpZHRoPSIxIi8+CjwhLS0gUm93IDIgLS0+CjxyZWN0IHg9IjU1IiB5PSIxMzUiIHdpZHRoPSIyNSIgaGVpZ2h0PSIxNiIgcng9IjMiIGZpbGw9IiMxZTFlMmUiIHN0cm9rZT0iIzJhMmEzZSIgc3Ryb2tlLXdpZHRoPSIxIi8+CjxyZWN0IHg9Ijg1IiB5PSIxMzUiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgcng9IjMiIGZpbGw9IiM0YWRlODAiIG9wYWNpdHk9Ii43Ii8+CjxyZWN0IHg9IjEwNiIgeT0iMTM1IiB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHJ4PSIzIiBmaWxsPSIjNjBhNWZhIiBvcGFjaXR5PSIuNyIvPgo8cmVjdCB4PSIxMjciIHk9IjEzNSIgd2lkdGg9IjE2IiBoZWlnaHQ9IjE2IiByeD0iMyIgZmlsbD0iI2E3OGJmYSIgb3BhY2l0eT0iLjciLz4KPHJlY3QgeD0iMTQ4IiB5PSIxMzUiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgcng9IjMiIGZpbGw9IiNmYmJmMjQiIG9wYWNpdHk9Ii43Ii8+CjxyZWN0IHg9IjE2OSIgeT0iMTM1IiB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHJ4PSIzIiBmaWxsPSIjZjQ3MmI2IiBvcGFjaXR5PSIuNyIvPgo8cmVjdCB4PSIxOTAiIHk9IjEzNSIgd2lkdGg9IjE2IiBoZWlnaHQ9IjE2IiByeD0iMyIgZmlsbD0iIzRhZGU4MCIgb3BhY2l0eT0iLjYiLz4KPHJlY3QgeD0iMjExIiB5PSIxMzUiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgcng9IjMiIGZpbGw9IiM2MGE1ZmEiIG9wYWNpdHk9Ii42Ii8+CjxyZWN0IHg9IjIzMiIgeT0iMTM1IiB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHJ4PSIzIiBmaWxsPSIjYTc4YmZhIiBvcGFjaXR5PSIuNiIvPgo8cmVjdCB4PSIyNTMiIHk9IjEzNSIgd2lkdGg9IjE2IiBoZWlnaHQ9IjE2IiByeD0iMyIgZmlsbD0iI2ZiYmYyNCIgb3BhY2l0eT0iLjYiLz4KPHJlY3QgeD0iMjc0IiB5PSIxMzUiIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgcng9IjMiIGZpbGw9IiNmNDcyYjYiIG9wYWNpdHk9Ii42Ii8+CjxyZWN0IHg9IjI5NSIgeT0iMTM1IiB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHJ4PSIzIiBmaWxsPSIjNGFkZTgwIiBvcGFjaXR5PSIuNSIvPgo8cmVjdCB4PSIzMTYiIHk9IjEzNSIgd2lkdGg9IjMyIiBoZWlnaHQ9IjE2IiByeD0iMyIgZmlsbD0iIzFlMWUyZSIgc3Ryb2tlPSIjMmEyYTNlIiBzdHJva2Utd2lkdGg9IjEiLz4KPCEtLSBSb3cgMyAtLT4KPHJlY3QgeD0iNTUiIHk9IjE1NyIgd2lkdGg9IjMwIiBoZWlnaHQ9IjE2IiByeD0iMyIgZmlsbD0iIzFlMWUyZSIgc3Ryb2tlPSIjMmEyYTNlIiBzdHJva2Utd2lkdGg9IjEiLz4KPHJlY3QgeD0iOTAiIHk9IjE1NyIgd2lkdGg9IjE2IiBoZWlnaHQ9IjE2IiByeD0iMyIgZmlsbD0iIzFhMmEzYSIgc3Ryb2tlPSIjMjUzNTQ1IiBzdHJva2Utd2lkdGg9IjEiLz4KPHJlY3QgeD0iMTExIiB5PSIxNTciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgcng9IjMiIGZpbGw9IiMxYTJhM2EiIHN0cm9rZT0iIzI1MzU0NSIgc3Ryb2tlLXdpZHRoPSIxIi8+CjxyZWN0IHg9IjEzMiIgeT0iMTU3IiB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHJ4PSIzIiBmaWxsPSIjMWEyYTNhIiBzdHJva2U9IiMyNTM1NDUiIHN0cm9rZS13aWR0aD0iMSIvPgo8cmVjdCB4PSIxNTMiIHk9IjE1NyIgd2lkdGg9IjE2IiBoZWlnaHQ9IjE2IiByeD0iMyIgZmlsbD0iIzFhMmEzYSIgc3Ryb2tlPSIjMjUzNTQ1IiBzdHJva2Utd2lkdGg9IjEiLz4KPHJlY3QgeD0iMTc0IiB5PSIxNTciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgcng9IjMiIGZpbGw9IiMxYTJhM2EiIHN0cm9rZT0iIzI1MzU0NSIgc3Ryb2tlLXdpZHRoPSIxIi8+CjxyZWN0IHg9IjE5NSIgeT0iMTU3IiB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHJ4PSIzIiBmaWxsPSIjMWEyYTNhIiBzdHJva2U9IiMyNTM1NDUiIHN0cm9rZS13aWR0aD0iMSIvPgo8cmVjdCB4PSIyMTYiIHk9IjE1NyIgd2lkdGg9IjE2IiBoZWlnaHQ9IjE2IiByeD0iMyIgZmlsbD0iIzFhMmEzYSIgc3Ryb2tlPSIjMjUzNTQ1IiBzdHJva2Utd2lkdGg9IjEiLz4KPHJlY3QgeD0iMjM3IiB5PSIxNTciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgcng9IjMiIGZpbGw9IiMxYTJhM2EiIHN0cm9rZT0iIzI1MzU0NSIgc3Ryb2tlLXdpZHRoPSIxIi8+CjxyZWN0IHg9IjI1OCIgeT0iMTU3IiB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHJ4PSIzIiBmaWxsPSIjMWEyYTNhIiBzdHJva2U9IiMyNTM1NDUiIHN0cm9rZS13aWR0aD0iMSIvPgo8cmVjdCB4PSIyNzkiIHk9IjE1NyIgd2lkdGg9IjE2IiBoZWlnaHQ9IjE2IiByeD0iMyIgZmlsbD0iIzFhMmEzYSIgc3Ryb2tlPSIjMjUzNTQ1IiBzdHJva2Utd2lkdGg9IjEiLz4KPHJlY3QgeD0iMzAwIiB5PSIxNTciIHdpZHRoPSI0OCIgaGVpZ2h0PSIxNiIgcng9IjMiIGZpbGw9IiMxZTFlMmUiIHN0cm9rZT0iIzJhMmEzZSIgc3Ryb2tlLXdpZHRoPSIxIi8+CjwhLS0gU3BhY2UgYmFyIHJvdyAtLT4KPHJlY3QgeD0iNTUiIHk9IjE5NSIgd2lkdGg9IjM1IiBoZWlnaHQ9IjE2IiByeD0iMyIgZmlsbD0iIzFlMWUyZSIgc3Ryb2tlPSIjMmEyYTNlIiBzdHJva2Utd2lkdGg9IjEiLz4KPHJlY3QgeD0iOTUiIHk9IjE5NSIgd2lkdGg9IjI1IiBoZWlnaHQ9IjE2IiByeD0iMyIgZmlsbD0iIzFlMWUyZSIgc3Ryb2tlPSIjMmEyYTNlIiBzdHJva2Utd2lkdGg9IjEiLz4KPHJlY3QgeD0iMTI1IiB5PSIxOTUiIHdpZHRoPSIyMCIgaGVpZ2h0PSIxNiIgcng9IjMiIGZpbGw9IiMxZTFlMmUiIHN0cm9rZT0iIzJhMmEzZSIgc3Ryb2tlLXdpZHRoPSIxIi8+CjxyZWN0IHg9IjE1MCIgeT0iMTk1IiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjE2IiByeD0iMyIgZmlsbD0iIzI1MjUzNSIgc3Ryb2tlPSIjMzAzMDQ4IiBzdHJva2Utd2lkdGg9IjEiLz4KPHJlY3QgeD0iMjc1IiB5PSIxOTUiIHdpZHRoPSIyMCIgaGVpZ2h0PSIxNiIgcng9IjMiIGZpbGw9IiMxZTFlMmUiIHN0cm9rZT0iIzJhMmEzZSIgc3Ryb2tlLXdpZHRoPSIxIi8+CjxyZWN0IHg9IjMwMCIgeT0iMTk1IiB3aWR0aD0iMjUiIGhlaWdodD0iMTYiIHJ4PSIzIiBmaWxsPSIjMWUxZTJlIiBzdHJva2U9IiMyYTJhM2UiIHN0cm9rZS13aWR0aD0iMSIvPgo8cmVjdCB4PSIzMzAiIHk9IjE5NSIgd2lkdGg9IjE4IiBoZWlnaHQ9IjE2IiByeD0iMyIgZmlsbD0iIzFlMWUyZSIgc3Ryb2tlPSIjMmEyYTNlIiBzdHJva2Utd2lkdGg9IjEiLz4KPC9zdmc+', tag:null,   rating:4.6,rev:445},
+  {id:6,  name:'Камера 4K AI',         price:3490,   cat:'Электроника', desc:'4K 60fps, автофокус, микрофон',        img:'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj4KPHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiMwODBkMTIiLz4KPCEtLSBDYW1lcmEgYm9keSAtLT4KPHJlY3QgeD0iMTEwIiB5PSI3MCIgd2lkdGg9IjE4MCIgaGVpZ2h0PSIxNTAiIHJ4PSIxNiIgZmlsbD0iIzExMTgyMCIgc3Ryb2tlPSIjMWEyNTM1IiBzdHJva2Utd2lkdGg9IjIiLz4KPCEtLSBHcmlwIGxlZnQgLS0+CjxyZWN0IHg9Ijg4IiB5PSI5MCIgd2lkdGg9IjMyIiBoZWlnaHQ9IjExMCIgcng9IjEyIiBmaWxsPSIjMGQxNTIwIiBzdHJva2U9IiMxYTI1MzUiIHN0cm9rZS13aWR0aD0iMiIvPgo8IS0tIExlbnMgbW91bnQgLS0+CjxjaXJjbGUgY3g9IjIwMCIgY3k9IjE1NSIgcj0iNjUiIGZpbGw9IiMwYTEwMTgiIHN0cm9rZT0iIzFhMjUzNSIgc3Ryb2tlLXdpZHRoPSIyIi8+CjxjaXJjbGUgY3g9IjIwMCIgY3k9IjE1NSIgcj0iNTgiIGZpbGw9IiMwODBlMTYiIHN0cm9rZT0iIzE1MWYyZSIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KPGNpcmNsZSBjeD0iMjAwIiBjeT0iMTU1IiByPSI0OCIgZmlsbD0iIzA1MGExMCIgc3Ryb2tlPSIjMTAxODIwIiBzdHJva2Utd2lkdGg9IjEiLz4KPGNpcmNsZSBjeD0iMjAwIiBjeT0iMTU1IiByPSIzNSIgZmlsbD0iIzAzMDYwYSIgc3Ryb2tlPSIjMGQxNTIwIiBzdHJva2Utd2lkdGg9IjEiLz4KPGNpcmNsZSBjeD0iMjAwIiBjeT0iMTU1IiByPSIyMiIgZmlsbD0iIzAyMDQwOCIgc3Ryb2tlPSIjMGExMDE4IiBzdHJva2Utd2lkdGg9IjEiLz4KPGNpcmNsZSBjeD0iMjAwIiBjeT0iMTU1IiByPSIxMiIgZmlsbD0iIzAxMDMwNSIvPgo8IS0tIExlbnMgcmVmbGVjdGlvbiAtLT4KPGVsbGlwc2UgY3g9IjE5MyIgY3k9IjE0OCIgcng9IjciIHJ5PSI1IiBmaWxsPSJyZ2JhKDk2LDE2NSwyNTAsLjEyKSIgdHJhbnNmb3JtPSJyb3RhdGUoLTIwLDE5MywxNDgpIi8+CjxjaXJjbGUgY3g9IjE4NyIgY3k9IjE0NCIgcj0iMyIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwuMDYpIi8+CjwhLS0gVG9wIGNvbnRyb2xzIC0tPgo8cmVjdCB4PSIxNDAiIHk9Ijc1IiB3aWR0aD0iNTAiIGhlaWdodD0iMTgiIHJ4PSI2IiBmaWxsPSIjMGQxNTIwIiBzdHJva2U9IiMxYTI1MzUiIHN0cm9rZS13aWR0aD0iMSIvPgo8Y2lyY2xlIGN4PSIxNjUiIGN5PSI4NCIgcj0iNSIgZmlsbD0iIzFhMjUzNSIvPgo8IS0tIE1vZGUgZGlhbCAtLT4KPGNpcmNsZSBjeD0iMjU4IiBjeT0iODQiIHI9IjE0IiBmaWxsPSIjMGQxNTIwIiBzdHJva2U9IiMxYTI1MzUiIHN0cm9rZS13aWR0aD0iMS41Ii8+CjxjaXJjbGUgY3g9IjI1OCIgY3k9Ijg0IiByPSI5IiBmaWxsPSIjMDgwZTE2Ii8+CjxyZWN0IHg9IjI1NyIgeT0iNzMiIHdpZHRoPSIyIiBoZWlnaHQ9IjYiIHJ4PSIxIiBmaWxsPSIjNjBhNWZhIiBvcGFjaXR5PSIuOCIvPgo8IS0tIFNodXR0ZXIgYnV0dG9uIC0tPgo8Y2lyY2xlIGN4PSIyMzAiIGN5PSI3NSIgcj0iOCIgZmlsbD0iIzFhMjUzNSIvPgo8Y2lyY2xlIGN4PSIyMzAiIGN5PSI3NSIgcj0iNSIgZmlsbD0iIzI1MzA0NSIvPgo8IS0tIEZsYXNoIC0tPgo8cmVjdCB4PSIxMzgiIHk9IjcwIiB3aWR0aD0iMjAiIGhlaWdodD0iOCIgcng9IjMiIGZpbGw9IiMxYTI1MzUiLz4KPCEtLSBMQ0Qgc2NyZWVuIC0tPgo8cmVjdCB4PSIyNjUiIHk9Ijk1IiB3aWR0aD0iMTgiIGhlaWdodD0iMjUiIHJ4PSIzIiBmaWxsPSIjMGExNTI1IiBzdHJva2U9IiMxYTI1MzUiIHN0cm9rZS13aWR0aD0iMSIvPgo8IS0tIEhvdCBzaG9lIC0tPgo8cmVjdCB4PSIxNjUiIHk9IjY4IiB3aWR0aD0iNDAiIGhlaWdodD0iNSIgcng9IjIiIGZpbGw9IiMwZDE1MjAiIHN0cm9rZT0iIzFhMjUzNSIgc3Ryb2tlLXdpZHRoPSIxIi8+Cjwvc3ZnPg==', tag:'new',   rating:4.5,rev:98},
+  {id:7,  name:'JavaScript: Гид Pro',  price:1490,   cat:'Книги',       desc:'ES2024, TypeScript, React, Node.js',   img:'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj4KPHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiMwODBhMTAiLz4KPCEtLSBCb29rIHNoYWRvdyAtLT4KPHJlY3QgeD0iOTUiIHk9IjU1IiB3aWR0aD0iMjE1IiBoZWlnaHQ9IjIxMCIgcng9IjQiIGZpbGw9InJnYmEoMCwwLDAsLjUpIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg4LDgpIi8+CjwhLS0gQm9vayBjb3ZlciBmcm9udCAtLT4KPHJlY3QgeD0iOTAiIHk9IjUwIiB3aWR0aD0iMjEwIiBoZWlnaHQ9IjIwNSIgcng9IjQiIGZpbGw9IiMxYTJhMWEiIHN0cm9rZT0iIzJhNGEyYSIgc3Ryb2tlLXdpZHRoPSIyIi8+CjwhLS0gQ292ZXIgZ3JhZGllbnQgLS0+CjxyZWN0IHg9IjkwIiB5PSI1MCIgd2lkdGg9IjIxMCIgaGVpZ2h0PSIyMDUiIHJ4PSI0IiBmaWxsPSJ1cmwoI2Jvb2tfZ3JhZCkiIG9wYWNpdHk9Ii45Ii8+CjxkZWZzPgogIDxsaW5lYXJHcmFkaWVudCBpZD0iYm9va19ncmFkIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+CiAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjMGYyMDEwIi8+CiAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMxYTNhMWEiLz4KICA8L2xpbmVhckdyYWRpZW50Pgo8L2RlZnM+CjwhLS0gU3BpbmUgLS0+CjxyZWN0IHg9IjkwIiB5PSI1MCIgd2lkdGg9IjE4IiBoZWlnaHQ9IjIwNSIgcng9IjQiIGZpbGw9IiMwYTE4MGEiIHN0cm9rZT0iIzFhM2ExYSIgc3Ryb2tlLXdpZHRoPSIxIi8+CjwhLS0gVGl0bGUgYXJlYSAtLT4KPHJlY3QgeD0iMTE4IiB5PSI4MCIgd2lkdGg9IjE2NSIgaGVpZ2h0PSIzIiByeD0iMSIgZmlsbD0iIzRhZGU4MCIgb3BhY2l0eT0iLjYiLz4KPHRleHQgeD0iMjAwIiB5PSIxMTUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM0YWRlODAiIGZvbnQtc2l6ZT0iMjIiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtd2VpZ2h0PSJib2xkIiBvcGFjaXR5PSIuOSI+SlM8L3RleHQ+CjwhLS0gRGVjb3JhdGl2ZSBicmFja2V0IC0tPgo8dGV4dCB4PSIyMDAiIHk9IjE0MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzRhZGU4MCIgZm9udC1zaXplPSIxNCIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgb3BhY2l0eT0iLjUiPnsgfTwvdGV4dD4KPCEtLSBTdWJ0aXRsZSBsaW5lcyAtLT4KPHJlY3QgeD0iMTI1IiB5PSIxNTUiIHdpZHRoPSIxNTAiIGhlaWdodD0iMyIgcng9IjEiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsLjE1KSIvPgo8cmVjdCB4PSIxMzUiIHk9IjE2MyIgd2lkdGg9IjEzMCIgaGVpZ2h0PSIzIiByeD0iMSIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwuMSkiLz4KPHJlY3QgeD0iMTQwIiB5PSIxNzEiIHdpZHRoPSIxMjAiIGhlaWdodD0iMyIgcng9IjEiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsLjA4KSIvPgo8IS0tIENvZGUgc25pcHBldCBvbiBjb3ZlciAtLT4KPHJlY3QgeD0iMTE4IiB5PSIxODUiIHdpZHRoPSIxNjUiIGhlaWdodD0iNDUiIHJ4PSI2IiBmaWxsPSJyZ2JhKDAsMCwwLC40KSIvPgo8cmVjdCB4PSIxMjYiIHk9IjE5MyIgd2lkdGg9IjYwIiBoZWlnaHQ9IjMiIHJ4PSIxIiBmaWxsPSIjNjBhNWZhIiBvcGFjaXR5PSIuNyIvPgo8cmVjdCB4PSIxMjYiIHk9IjIwMSIgd2lkdGg9IjgwIiBoZWlnaHQ9IjMiIHJ4PSIxIiBmaWxsPSIjNGFkZTgwIiBvcGFjaXR5PSIuNiIvPgo8cmVjdCB4PSIxMjYiIHk9IjIwOSIgd2lkdGg9IjUwIiBoZWlnaHQ9IjMiIHJ4PSIxIiBmaWxsPSIjZmJiZjI0IiBvcGFjaXR5PSIuNiIvPgo8IS0tIEJvdHRvbSBhdXRob3IgbGluZSAtLT4KPHJlY3QgeD0iMTMwIiB5PSIyNDAiIHdpZHRoPSIxNDAiIGhlaWdodD0iMiIgcng9IjEiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsLjEpIi8+CjwhLS0gUGFnZSB0ZXh0dXJlIHJpZ2h0IHNpZGUgLS0+CjxyZWN0IHg9IjI5NyIgeT0iNTIiIHdpZHRoPSIzIiBoZWlnaHQ9IjIwMSIgZmlsbD0iI2U4ZTBkMCIgb3BhY2l0eT0iLjEiLz4KPHJlY3QgeD0iMjkzIiB5PSI1MiIgd2lkdGg9IjIiIGhlaWdodD0iMjAxIiBmaWxsPSIjZThlMGQwIiBvcGFjaXR5PSIuMDUiLz4KPC9zdmc+', tag:null,   rating:4.9,rev:782},
+  {id:8,  name:'Python Data Science',  price:890,    cat:'Книги',       desc:'ML, NumPy, Pandas, Matplotlib',        img:'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj4KPHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiMwODBkMTQiLz4KPCEtLSBCb29rIGJvZHkgLS0+CjxyZWN0IHg9IjEwNSIgeT0iNDUiIHdpZHRoPSIxOTAiIGhlaWdodD0iMjE1IiByeD0iNCIgZmlsbD0iIzE0MjAzYSIgc3Ryb2tlPSIjMWUzMDU1IiBzdHJva2Utd2lkdGg9IjIiLz4KPCEtLSBTcGluZSAtLT4KPHJlY3QgeD0iMTA1IiB5PSI0NSIgd2lkdGg9IjE1IiBoZWlnaHQ9IjIxNSIgcng9IjQiIGZpbGw9IiMwZDE2MjgiIHN0cm9rZT0iIzFlMzA1NSIgc3Ryb2tlLXdpZHRoPSIxIi8+CjwhLS0gUHl0aG9uIHNuYWtlIGljb24gYXJlYSAtLT4KPGNpcmNsZSBjeD0iMjAwIiBjeT0iMTEwIiByPSI1MCIgZmlsbD0icmdiYSg5NiwxNjUsMjUwLC4wOCkiIHN0cm9rZT0icmdiYSg5NiwxNjUsMjUwLC4yKSIgc3Ryb2tlLXdpZHRoPSIxIi8+CjwhLS0gU25ha2Ugc2ltcGxpZmllZCAtLT4KPHBhdGggZD0iTTE4NSA5MCBRMjAwIDgwIDIxNSA5MCBRMjI1IDEwMCAyMTUgMTEwIFEyMDUgMTIwIDE5NSAxMTUgUTE4NSAxMTAgMTg4IDEwMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNGFkZTgwIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8cGF0aCBkPSJNMjE1IDExMCBRMjI1IDEyMCAyMTUgMTMwIFEyMDAgMTQwIDE4NSAxMzAgUTE3NSAxMjAgMTg1IDExMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNjBhNWZhIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8IS0tIFB5dGhvbiBsb2dvIGNpcmNsZXMgLS0+CjxjaXJjbGUgY3g9IjE4NSIgY3k9IjkwIiByPSI1IiBmaWxsPSIjZmJiZjI0IiBvcGFjaXR5PSIuNyIvPgo8Y2lyY2xlIGN4PSIyMTUiIGN5PSIxMzAiIHI9IjUiIGZpbGw9IiNmYmJmMjQiIG9wYWNpdHk9Ii43Ii8+CjwhLS0gVGl0bGUgLS0+CjxyZWN0IHg9IjEyNSIgeT0iMTY1IiB3aWR0aD0iMTUwIiBoZWlnaHQ9IjMiIHJ4PSIxIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LC4yKSIvPgo8cmVjdCB4PSIxMzUiIHk9IjE3MyIgd2lkdGg9IjEzMCIgaGVpZ2h0PSIzIiByeD0iMSIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwuMTIpIi8+CjxyZWN0IHg9IjE0NSIgeT0iMTgxIiB3aWR0aD0iMTEwIiBoZWlnaHQ9IjMiIHJ4PSIxIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LC4wOCkiLz4KPCEtLSBMYWJlbCBEUyAtLT4KPHJlY3QgeD0iMTQwIiB5PSIxOTUiIHdpZHRoPSIxMjAiIGhlaWdodD0iMjgiIHJ4PSI2IiBmaWxsPSJyZ2JhKDk2LDE2NSwyNTAsLjEpIiBzdHJva2U9InJnYmEoOTYsMTY1LDI1MCwuMikiIHN0cm9rZS13aWR0aD0iMSIvPgo8cmVjdCB4PSIxNTIiIHk9IjIwMyIgd2lkdGg9IjQwIiBoZWlnaHQ9IjMiIHJ4PSIxIiBmaWxsPSIjNjBhNWZhIiBvcGFjaXR5PSIuNyIvPgo8cmVjdCB4PSIyMDAiIHk9IjIwMyIgd2lkdGg9IjQ1IiBoZWlnaHQ9IjMiIHJ4PSIxIiBmaWxsPSIjNGFkZTgwIiBvcGFjaXR5PSIuNiIvPgo8IS0tIFNhbGUgYmFkZ2UgLS0+CjxjaXJjbGUgY3g9IjI3NSIgY3k9IjY1IiByPSIyMiIgZmlsbD0iI2Y4NzE3MSIgb3BhY2l0eT0iLjkiLz4KPHRleHQgeD0iMjc1IiB5PSI2MSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0id2hpdGUiIGZvbnQtc2l6ZT0iOSIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC13ZWlnaHQ9ImJvbGQiPi0zMCU8L3RleHQ+Cjx0ZXh0IHg9IjI3NSIgeT0iNzMiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IndoaXRlIiBmb250LXNpemU9IjgiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIj5TQUxFPC90ZXh0Pgo8L3N2Zz4=', tag:'sale',  rating:4.7,rev:521,oldPrice:1290},
+  {id:9,  name:'Веб-разработка 2024',  price:1290,   cat:'Книги',       desc:'HTML5, CSS3, JS, React, Vue',          img:'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj4KPHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiMwZDBhMTAiLz4KPCEtLSBCb29rIGJvZHkgLS0+CjxyZWN0IHg9IjEwMCIgeT0iNDUiIHdpZHRoPSIyMDAiIGhlaWdodD0iMjE1IiByeD0iNCIgZmlsbD0iIzFlMTQyOCIgc3Ryb2tlPSIjMmUyMDQwIiBzdHJva2Utd2lkdGg9IjIiLz4KPCEtLSBTcGluZSAtLT4KPHJlY3QgeD0iMTAwIiB5PSI0NSIgd2lkdGg9IjE2IiBoZWlnaHQ9IjIxNSIgcng9IjQiIGZpbGw9IiMxNDBlMWUiIHN0cm9rZT0iIzJlMjA0MCIgc3Ryb2tlLXdpZHRoPSIxIi8+CjwhLS0gV2ViIHN5bWJvbHMgLS0+Cjx0ZXh0IHg9IjIwMCIgeT0iMTA1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjYTc4YmZhIiBmb250LXNpemU9IjMyIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXdlaWdodD0iYm9sZCIgb3BhY2l0eT0iLjkiPiZsdDsvJmd0OzwvdGV4dD4KPCEtLSBUZWNoIGxvZ29zIGFyZWEgLS0+CjxyZWN0IHg9IjEzMCIgeT0iMTIwIiB3aWR0aD0iMzAiIGhlaWdodD0iMjAiIHJ4PSI0IiBmaWxsPSJyZ2JhKDI0OCwxMTMsMTEzLC4xNSkiIHN0cm9rZT0icmdiYSgyNDgsMTEzLDExMywuMykiIHN0cm9rZS13aWR0aD0iMSIvPgo8dGV4dCB4PSIxNDUiIHk9IjEzNCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI2Y4NzE3MSIgZm9udC1zaXplPSI5IiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXdlaWdodD0iYm9sZCI+SFRNTDwvdGV4dD4KPHJlY3QgeD0iMTY4IiB5PSIxMjAiIHdpZHRoPSIyNCIgaGVpZ2h0PSIyMCIgcng9IjQiIGZpbGw9InJnYmEoOTYsMTY1LDI1MCwuMTUpIiBzdHJva2U9InJnYmEoOTYsMTY1LDI1MCwuMykiIHN0cm9rZS13aWR0aD0iMSIvPgo8dGV4dCB4PSIxODAiIHk9IjEzNCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzYwYTVmYSIgZm9udC1zaXplPSI5IiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXdlaWdodD0iYm9sZCI+Q1NTPC90ZXh0Pgo8cmVjdCB4PSIyMDAiIHk9IjEyMCIgd2lkdGg9IjE4IiBoZWlnaHQ9IjIwIiByeD0iNCIgZmlsbD0icmdiYSgyNTEsMTkxLDM2LC4xNSkiIHN0cm9rZT0icmdiYSgyNTEsMTkxLDM2LC4zKSIgc3Ryb2tlLXdpZHRoPSIxIi8+Cjx0ZXh0IHg9IjIwOSIgeT0iMTM0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjZmJiZjI0IiBmb250LXNpemU9IjkiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtd2VpZ2h0PSJib2xkIj5KUzwvdGV4dD4KPHJlY3QgeD0iMjI2IiB5PSIxMjAiIHdpZHRoPSIzMCIgaGVpZ2h0PSIyMCIgcng9IjQiIGZpbGw9InJnYmEoNzQsMjIyLDEyOCwuMTUpIiBzdHJva2U9InJnYmEoNzQsMjIyLDEyOCwuMykiIHN0cm9rZS13aWR0aD0iMSIvPgo8dGV4dCB4PSIyNDEiIHk9IjEzNCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzRhZGU4MCIgZm9udC1zaXplPSI5IiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXdlaWdodD0iYm9sZCI+UmVhY3Q8L3RleHQ+CjwhLS0gVGl0bGUgbGluZXMgLS0+CjxyZWN0IHg9IjEyNSIgeT0iMTU1IiB3aWR0aD0iMTUwIiBoZWlnaHQ9IjMiIHJ4PSIxIiBmaWxsPSJyZ2JhKDE2NywxMzksMjUwLC40KSIvPgo8cmVjdCB4PSIxMzIiIHk9IjE2MyIgd2lkdGg9IjEzNiIgaGVpZ2h0PSIzIiByeD0iMSIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwuMTIpIi8+CjxyZWN0IHg9IjE0MCIgeT0iMTcxIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjMiIHJ4PSIxIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LC4wOCkiLz4KPCEtLSBWdWUgdGFnIC0tPgo8cmVjdCB4PSIxNDAiIHk9IjE5MCIgd2lkdGg9IjMwIiBoZWlnaHQ9IjIwIiByeD0iNCIgZmlsbD0icmdiYSg3NCwyMjIsMTI4LC4xNSkiIHN0cm9rZT0icmdiYSg3NCwyMjIsMTI4LC4zKSIgc3Ryb2tlLXdpZHRoPSIxIi8+Cjx0ZXh0IHg9IjE1NSIgeT0iMjA0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjNGFkZTgwIiBmb250LXNpemU9IjkiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiPlZ1ZTwvdGV4dD4KPHJlY3QgeD0iMTc4IiB5PSIxOTAiIHdpZHRoPSI0MCIgaGVpZ2h0PSIyMCIgcng9IjQiIGZpbGw9InJnYmEoOTYsMTY1LDI1MCwuMTUpIiBzdHJva2U9InJnYmEoOTYsMTY1LDI1MCwuMykiIHN0cm9rZS13aWR0aD0iMSIvPgo8dGV4dCB4PSIxOTgiIHk9IjIwNCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzYwYTVmYSIgZm9udC1zaXplPSI5IiBmb250LWZhbWlseT0ibW9ub3NwYWNlIj5Ob2RlLmpzPC90ZXh0Pgo8IS0tIEJvdHRvbSBiYXIgLS0+CjxyZWN0IHg9IjExOCIgeT0iMjQwIiB3aWR0aD0iMTY0IiBoZWlnaHQ9IjMiIHJ4PSIxIiBmaWxsPSJyZ2JhKDE2NywxMzksMjUwLC4yKSIvPgo8L3N2Zz4=', tag:null,   rating:4.8,rev:334},
+  {id:10, name:'Кресло Ergo Elite',    price:12990,  cat:'Мебель',      desc:'Поясничная поддержка, 4D-подлок.',     img:'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj4KPHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiMwYTA4MTAiLz4KPGRlZnM+CiAgPHJhZGlhbEdyYWRpZW50IGlkPSJjaF9nbG93IiBjeD0iNTAlIiBjeT0iNDAlIiByPSI1NSUiPgogICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2E3OGJmYSIgc3RvcC1vcGFjaXR5PSIuMTIiLz4KICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0idHJhbnNwYXJlbnQiLz4KICA8L3JhZGlhbEdyYWRpZW50Pgo8L2RlZnM+CjxlbGxpcHNlIGN4PSIyMDAiIGN5PSIxNTAiIHJ4PSIxNzAiIHJ5PSIxMzAiIGZpbGw9InVybCgjY2hfZ2xvdykiLz4KPCEtLSBDaGFpciBiYXNlIC0tPgo8cmVjdCB4PSIxNzAiIHk9IjI1OCIgd2lkdGg9IjYwIiBoZWlnaHQ9IjEyIiByeD0iNiIgZmlsbD0iIzFhMTUyNSIgc3Ryb2tlPSIjMmEyMDQwIiBzdHJva2Utd2lkdGg9IjEuNSIvPgo8IS0tIFN0ZW0gLS0+CjxyZWN0IHg9IjE5MyIgeT0iMjIwIiB3aWR0aD0iMTQiIGhlaWdodD0iNDAiIHJ4PSI0IiBmaWxsPSIjMTUxMDIwIiBzdHJva2U9IiMxZTE4MzAiIHN0cm9rZS13aWR0aD0iMSIvPgo8IS0tIEdhcyBsaWZ0IC0tPgo8cmVjdCB4PSIxOTYiIHk9IjIxNSIgd2lkdGg9IjgiIGhlaWdodD0iMjAiIHJ4PSIzIiBmaWxsPSIjMWExNTI1Ii8+CjwhLS0gU2VhdCAtLT4KPHJlY3QgeD0iMTIwIiB5PSIxOTAiIHdpZHRoPSIxNjAiIGhlaWdodD0iMzgiIHJ4PSIxMiIgZmlsbD0iIzFhMTUyOCIgc3Ryb2tlPSIjMmEyMDQwIiBzdHJva2Utd2lkdGg9IjIiLz4KPCEtLSBTZWF0IGN1c2hpb24gZGV0YWlsIC0tPgo8cmVjdCB4PSIxMjgiIHk9IjE5NSIgd2lkdGg9IjE0NCIgaGVpZ2h0PSIyOCIgcng9IjEwIiBmaWxsPSIjMjAxODMwIiBvcGFjaXR5PSIuNyIvPgo8cmVjdCB4PSIxMzYiIHk9IjIwMCIgd2lkdGg9IjEyOCIgaGVpZ2h0PSIxOCIgcng9IjgiIGZpbGw9InJnYmEoMTY3LDEzOSwyNTAsLjA2KSIvPgo8IS0tIEJhY2tyZXN0IC0tPgo8cmVjdCB4PSIxMzUiIHk9Ijk1IiB3aWR0aD0iMTMwIiBoZWlnaHQ9IjEwNSIgcng9IjE0IiBmaWxsPSIjMWExNTI4IiBzdHJva2U9IiMyYTIwNDAiIHN0cm9rZS13aWR0aD0iMiIvPgo8IS0tIEJhY2tyZXN0IGN1c2hpb24gLS0+CjxyZWN0IHg9IjE0MyIgeT0iMTAzIiB3aWR0aD0iMTE0IiBoZWlnaHQ9Ijg5IiByeD0iMTEiIGZpbGw9IiMyMDE4MzAiIG9wYWNpdHk9Ii43Ii8+CjwhLS0gTHVtYmFyIHN1cHBvcnQgLS0+CjxyZWN0IHg9IjE1MCIgeT0iMTU1IiB3aWR0aD0iMTAwIiBoZWlnaHQ9IjIwIiByeD0iOCIgZmlsbD0icmdiYSgxNjcsMTM5LDI1MCwuMDgpIi8+CjwhLS0gTG9nbyBlbWJvc3MgLS0+CjxjaXJjbGUgY3g9IjIwMCIgY3k9IjE0MyIgcj0iMTIiIGZpbGw9InJnYmEoMTY3LDEzOSwyNTAsLjA4KSIgc3Ryb2tlPSJyZ2JhKDE2NywxMzksMjUwLC4xNSkiIHN0cm9rZS13aWR0aD0iMSIvPgo8dGV4dCB4PSIyMDAiIHk9IjE0OCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI2E3OGJmYSIgZm9udC1zaXplPSIxMSIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC13ZWlnaHQ9ImJvbGQiIG9wYWNpdHk9Ii42Ij5FPC90ZXh0Pgo8IS0tIExlZnQgYXJtcmVzdCAtLT4KPHJlY3QgeD0iMTAwIiB5PSIxNzAiIHdpZHRoPSIzMiIgaGVpZ2h0PSIxMiIgcng9IjYiIGZpbGw9IiMxYTE1MjgiIHN0cm9rZT0iIzJhMjA0MCIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KPHJlY3QgeD0iMTA1IiB5PSIxNjAiIHdpZHRoPSIxMiIgaGVpZ2h0PSIzNSIgcng9IjUiIGZpbGw9IiMxNTEwMjAiIHN0cm9rZT0iIzFlMTgzMCIgc3Ryb2tlLXdpZHRoPSIxIi8+CjwhLS0gUmlnaHQgYXJtcmVzdCAtLT4KPHJlY3QgeD0iMjY4IiB5PSIxNzAiIHdpZHRoPSIzMiIgaGVpZ2h0PSIxMiIgcng9IjYiIGZpbGw9IiMxYTE1MjgiIHN0cm9rZT0iIzJhMjA0MCIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KPHJlY3QgeD0iMjgzIiB5PSIxNjAiIHdpZHRoPSIxMiIgaGVpZ2h0PSIzNSIgcng9IjUiIGZpbGw9IiMxNTEwMjAiIHN0cm9rZT0iIzFlMTgzMCIgc3Ryb2tlLXdpZHRoPSIxIi8+CjwhLS0gV2hlZWxzIC0tPgo8Y2lyY2xlIGN4PSIxNDgiIGN5PSIyNzIiIHI9IjgiIGZpbGw9IiMxMjEwMWEiIHN0cm9rZT0iIzFlMTgzMCIgc3Ryb2tlLXdpZHRoPSIxIi8+CjxjaXJjbGUgY3g9IjE0OCIgY3k9IjI3MiIgcj0iNCIgZmlsbD0iIzBhMDgxMCIvPgo8Y2lyY2xlIGN4PSIyMDAiIGN5PSIyNzUiIHI9IjgiIGZpbGw9IiMxMjEwMWEiIHN0cm9rZT0iIzFlMTgzMCIgc3Ryb2tlLXdpZHRoPSIxIi8+CjxjaXJjbGUgY3g9IjIwMCIgY3k9IjI3NSIgcj0iNCIgZmlsbD0iIzBhMDgxMCIvPgo8Y2lyY2xlIGN4PSIyNTIiIGN5PSIyNzIiIHI9IjgiIGZpbGw9IiMxMjEwMWEiIHN0cm9rZT0iIzFlMTgzMCIgc3Ryb2tlLXdpZHRoPSIxIi8+CjxjaXJjbGUgY3g9IjI1MiIgY3k9IjI3MiIgcj0iNCIgZmlsbD0iIzBhMDgxMCIvPgo8IS0tIEhlYWRyZXN0IC0tPgo8cmVjdCB4PSIxNjIiIHk9Ijc1IiB3aWR0aD0iNzYiIGhlaWdodD0iMzAiIHJ4PSIxMCIgZmlsbD0iIzFhMTUyOCIgc3Ryb2tlPSIjMmEyMDQwIiBzdHJva2Utd2lkdGg9IjEuNSIvPgo8cmVjdCB4PSIxNzAiIHk9IjgxIiB3aWR0aD0iNjAiIGhlaWdodD0iMTgiIHJ4PSI3IiBmaWxsPSIjMjAxODMwIiBvcGFjaXR5PSIuNyIvPgo8L3N2Zz4=', tag:'hot',   rating:4.7,rev:167},
+  {id:11, name:'Стол Premium 140×70',  price:8990,   cat:'Мебель',      desc:'Натуральный дуб, скрытые кабели',      img:'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj4KPHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiMwODEwMGQiLz4KPGRlZnM+CiAgPGxpbmVhckdyYWRpZW50IGlkPSJ3b29kX3RvcCIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjAiPgogICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzFhMmExYSIvPgogICAgPHN0b3Agb2Zmc2V0PSI1MCUiIHN0b3AtY29sb3I9IiMxZTMyMWUiLz4KICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzE4MjgxOCIvPgogIDwvbGluZWFyR3JhZGllbnQ+CiAgPGxpbmVhckdyYWRpZW50IGlkPSJ3b29kX3NpZGUiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj4KICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiMxNjI0MTQiLz4KICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzBmMWEwZCIvPgogIDwvbGluZWFyR3JhZGllbnQ+CjwvZGVmcz4KPCEtLSBEZXNrIHRvcCBzdXJmYWNlIC0tPgo8cmVjdCB4PSI0MCIgeT0iMTEwIiB3aWR0aD0iMzIwIiBoZWlnaHQ9IjI4IiByeD0iNCIgZmlsbD0idXJsKCN3b29kX3RvcCkiIHN0cm9rZT0iIzJhNGEyOCIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KPCEtLSBXb29kIGdyYWluIGxpbmVzIC0tPgo8bGluZSB4MT0iNjAiIHkxPSIxMTIiIHgyPSI4MCIgeTI9IjEzNiIgc3Ryb2tlPSJyZ2JhKDI1NSwyNTUsMjU1LC4wNCkiIHN0cm9rZS13aWR0aD0iMSIvPgo8bGluZSB4MT0iOTAiIHkxPSIxMTIiIHgyPSIxMjAiIHkyPSIxMzYiIHN0cm9rZT0icmdiYSgyNTUsMjU1LDI1NSwuMDQpIiBzdHJva2Utd2lkdGg9IjEiLz4KPGxpbmUgeDE9IjE0MCIgeTE9IjExMiIgeDI9IjE3MCIgeTI9IjEzNiIgc3Ryb2tlPSJyZ2JhKDI1NSwyNTUsMjU1LC4wNCkiIHN0cm9rZS13aWR0aD0iMSIvPgo8bGluZSB4MT0iMjAwIiB5MT0iMTEyIiB4Mj0iMjMwIiB5Mj0iMTM2IiBzdHJva2U9InJnYmEoMjU1LDI1NSwyNTUsLjAzKSIgc3Ryb2tlLXdpZHRoPSIxIi8+CjxsaW5lIHgxPSIyNjAiIHkxPSIxMTIiIHgyPSIyOTAiIHkyPSIxMzYiIHN0cm9rZT0icmdiYSgyNTUsMjU1LDI1NSwuMDMpIiBzdHJva2Utd2lkdGg9IjEiLz4KPGxpbmUgeDE9IjMxMCIgeTE9IjExMiIgeDI9IjM0MCIgeTI9IjEzNiIgc3Ryb2tlPSJyZ2JhKDI1NSwyNTUsMjU1LC4wMykiIHN0cm9rZS13aWR0aD0iMSIvPgo8IS0tIENhYmxlIG1hbmFnZW1lbnQgc2xvdCAtLT4KPHJlY3QgeD0iMTU1IiB5PSIxMTUiIHdpZHRoPSI5MCIgaGVpZ2h0PSI1IiByeD0iMiIgZmlsbD0icmdiYSgwLDAsMCwuNSkiIHN0cm9rZT0iIzE2MjQxNCIgc3Ryb2tlLXdpZHRoPSIxIi8+CjwhLS0gTGVmdCBsZWcgLS0+CjxyZWN0IHg9IjY1IiB5PSIxMzgiIHdpZHRoPSIyMCIgaGVpZ2h0PSIxMTAiIHJ4PSI0IiBmaWxsPSJ1cmwoI3dvb2Rfc2lkZSkiIHN0cm9rZT0iIzFhMzAxOCIgc3Ryb2tlLXdpZHRoPSIxIi8+CjwhLS0gUmlnaHQgbGVnIC0tPgo8cmVjdCB4PSIzMTUiIHk9IjEzOCIgd2lkdGg9IjIwIiBoZWlnaHQ9IjExMCIgcng9IjQiIGZpbGw9InVybCgjd29vZF9zaWRlKSIgc3Ryb2tlPSIjMWEzMDE4IiBzdHJva2Utd2lkdGg9IjEiLz4KPCEtLSBDcm9zcyBiZWFtIC0tPgo8cmVjdCB4PSI2NSIgeT0iMjE1IiB3aWR0aD0iMjcwIiBoZWlnaHQ9IjEyIiByeD0iNCIgZmlsbD0idXJsKCN3b29kX3NpZGUpIiBzdHJva2U9IiMxYTMwMTgiIHN0cm9rZS13aWR0aD0iMSIvPgo8IS0tIE1vbml0b3Igb24gZGVzayAtLT4KPHJlY3QgeD0iMTQwIiB5PSI0MiIgd2lkdGg9IjEyMCIgaGVpZ2h0PSI3NSIgcng9IjYiIGZpbGw9IiMwZDE0MTAiIHN0cm9rZT0iIzFhMjgxOCIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KPHJlY3QgeD0iMTQ3IiB5PSI0OSIgd2lkdGg9IjEwNiIgaGVpZ2h0PSI2MiIgcng9IjQiIGZpbGw9IiMwYTBlMDgiLz4KPCEtLSBTY3JlZW4gY29udGVudCAtLT4KPHJlY3QgeD0iMTUyIiB5PSI1NCIgd2lkdGg9IjUwIiBoZWlnaHQ9IjQiIHJ4PSIyIiBmaWxsPSIjNGFkZTgwIiBvcGFjaXR5PSIuNyIvPgo8cmVjdCB4PSIxNTIiIHk9IjYyIiB3aWR0aD0iODAiIGhlaWdodD0iNCIgcng9IjIiIGZpbGw9IiM2MGE1ZmEiIG9wYWNpdHk9Ii42Ii8+CjxyZWN0IHg9IjE1MiIgeT0iNzAiIHdpZHRoPSI2NSIgaGVpZ2h0PSI0IiByeD0iMiIgZmlsbD0iI2E3OGJmYSIgb3BhY2l0eT0iLjYiLz4KPHJlY3QgeD0iMTUyIiB5PSI3OCIgd2lkdGg9IjQ1IiBoZWlnaHQ9IjQiIHJ4PSIyIiBmaWxsPSIjZmJiZjI0IiBvcGFjaXR5PSIuNSIvPgo8cmVjdCB4PSIxNTIiIHk9Ijg2IiB3aWR0aD0iNzAiIGhlaWdodD0iNCIgcng9IjIiIGZpbGw9IiM0YWRlODAiIG9wYWNpdHk9Ii41Ii8+CjxyZWN0IHg9IjE1MiIgeT0iOTQiIHdpZHRoPSI1NSIgaGVpZ2h0PSI0IiByeD0iMiIgZmlsbD0iI2Y0NzJiNiIgb3BhY2l0eT0iLjQiLz4KPCEtLSBNb25pdG9yIHN0YW5kIC0tPgo8cmVjdCB4PSIxOTQiIHk9IjExNyIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMiIgZmlsbD0iIzBkMTQxMCIvPgo8IS0tIExhbXAgb24gZGVzayAtLT4KPGxpbmUgeDE9IjMxMCIgeTE9IjExMCIgeDI9IjMxMCIgeTI9IjcwIiBzdHJva2U9IiMxYTI4MTgiIHN0cm9rZS13aWR0aD0iMyIvPgo8ZWxsaXBzZSBjeD0iMzEwIiBjeT0iNjgiIHJ4PSIxOCIgcnk9IjgiIGZpbGw9IiMxZTMwMjAiIHN0cm9rZT0iIzJhNDAyOCIgc3Ryb2tlLXdpZHRoPSIxIi8+CjxlbGxpcHNlIGN4PSIzMTAiIGN5PSI3MCIgcng9IjE0IiByeT0iNSIgZmlsbD0iI2ZiYmYyNCIgb3BhY2l0eT0iLjE1Ii8+CjwhLS0gVG9wIHN1cmZhY2UgcmVmbGVjdGlvbiAtLT4KPHJlY3QgeD0iNDAiIHk9IjExMCIgd2lkdGg9IjMyMCIgaGVpZ2h0PSI4IiByeD0iNCIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwuMDMpIi8+Cjwvc3ZnPg==', tag:'new',   rating:4.6,rev:89},
+  {id:12, name:'Стеллаж минимализм',   price:5990,   cat:'Мебель',      desc:'5 полок, металл+дерево, H200 см',      img:'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIj4KPHJlY3Qgd2lkdGg9IjQwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiMwYTBjMTAiLz4KPGRlZnM+CiAgPGxpbmVhckdyYWRpZW50IGlkPSJzaGVsZl9ncmFkIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMCI+CiAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjMTQxODFlIi8+CiAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMxYTFlMjUiLz4KICA8L2xpbmVhckdyYWRpZW50Pgo8L2RlZnM+CjwhLS0gU2hlbGYgdW5pdCBmcmFtZSAtLT4KPHJlY3QgeD0iOTAiIHk9IjI1IiB3aWR0aD0iMjIwIiBoZWlnaHQ9IjI2MCIgcng9IjYiIGZpbGw9IiMwZDEwMTUiIHN0cm9rZT0iIzFlMjUzMCIgc3Ryb2tlLXdpZHRoPSIyIi8+CjwhLS0gTGVmdCBzaWRlIHBhbmVsIC0tPgo8cmVjdCB4PSI5MCIgeT0iMjUiIHdpZHRoPSIxNSIgaGVpZ2h0PSIyNjAiIHJ4PSI2IiBmaWxsPSIjMTExNTIwIiBzdHJva2U9IiMxZTI1MzAiIHN0cm9rZS13aWR0aD0iMSIvPgo8IS0tIFJpZ2h0IHNpZGUgcGFuZWwgLS0+CjxyZWN0IHg9IjI5NSIgeT0iMjUiIHdpZHRoPSIxNSIgaGVpZ2h0PSIyNjAiIHJ4PSI2IiBmaWxsPSIjMTExNTIwIiBzdHJva2U9IiMxZTI1MzAiIHN0cm9rZS13aWR0aD0iMSIvPgo8IS0tIFRvcCBwYW5lbCAtLT4KPHJlY3QgeD0iOTAiIHk9IjI1IiB3aWR0aD0iMjIwIiBoZWlnaHQ9IjEyIiByeD0iNiIgZmlsbD0iIzExMTUyMCIgc3Ryb2tlPSIjMWUyNTMwIiBzdHJva2Utd2lkdGg9IjEiLz4KPCEtLSBCb3R0b20gcGFuZWwgLS0+CjxyZWN0IHg9IjkwIiB5PSIyNzMiIHdpZHRoPSIyMjAiIGhlaWdodD0iMTIiIHJ4PSI2IiBmaWxsPSIjMTExNTIwIiBzdHJva2U9IiMxZTI1MzAiIHN0cm9rZS13aWR0aD0iMSIvPgo8IS0tIFNoZWxmIDEgLS0+CjxyZWN0IHg9IjEwNSIgeT0iNzUiIHdpZHRoPSIxOTAiIGhlaWdodD0iOCIgcng9IjMiIGZpbGw9InVybCgjc2hlbGZfZ3JhZCkiIHN0cm9rZT0iIzI1MmIzNSIgc3Ryb2tlLXdpZHRoPSIxIi8+CjwhLS0gQm9va3Mgb24gc2hlbGYgMSAtLT4KPHJlY3QgeD0iMTEyIiB5PSI0MCIgd2lkdGg9IjE0IiBoZWlnaHQ9IjM1IiByeD0iMiIgZmlsbD0iIzRhZGU4MCIgb3BhY2l0eT0iLjgiLz4KPHJlY3QgeD0iMTI4IiB5PSI0MyIgd2lkdGg9IjEyIiBoZWlnaHQ9IjMyIiByeD0iMiIgZmlsbD0iIzYwYTVmYSIgb3BhY2l0eT0iLjgiLz4KPHJlY3QgeD0iMTQyIiB5PSI0MCIgd2lkdGg9IjE2IiBoZWlnaHQ9IjM1IiByeD0iMiIgZmlsbD0iI2E3OGJmYSIgb3BhY2l0eT0iLjciLz4KPHJlY3QgeD0iMTYwIiB5PSI0NCIgd2lkdGg9IjExIiBoZWlnaHQ9IjMxIiByeD0iMiIgZmlsbD0iI2Y0NzJiNiIgb3BhY2l0eT0iLjciLz4KPHJlY3QgeD0iMTczIiB5PSI0MCIgd2lkdGg9IjE1IiBoZWlnaHQ9IjM1IiByeD0iMiIgZmlsbD0iI2ZiYmYyNCIgb3BhY2l0eT0iLjgiLz4KPHJlY3QgeD0iMTkwIiB5PSI0MyIgd2lkdGg9IjEyIiBoZWlnaHQ9IjMyIiByeD0iMiIgZmlsbD0iI2Y4NzE3MSIgb3BhY2l0eT0iLjciLz4KPHJlY3QgeD0iMjA0IiB5PSI0MSIgd2lkdGg9IjE0IiBoZWlnaHQ9IjM0IiByeD0iMiIgZmlsbD0iIzM0ZDM5OSIgb3BhY2l0eT0iLjciLz4KPHJlY3QgeD0iMjIwIiB5PSI0NCIgd2lkdGg9IjExIiBoZWlnaHQ9IjMxIiByeD0iMiIgZmlsbD0iIzgxOGNmOCIgb3BhY2l0eT0iLjciLz4KPHJlY3QgeD0iMjMzIiB5PSI0MCIgd2lkdGg9IjE2IiBoZWlnaHQ9IjM1IiByeD0iMiIgZmlsbD0iI2ZiOTIzYyIgb3BhY2l0eT0iLjciLz4KPHJlY3QgeD0iMjUxIiB5PSI0MyIgd2lkdGg9IjEyIiBoZWlnaHQ9IjMyIiByeD0iMiIgZmlsbD0iIzRhZGU4MCIgb3BhY2l0eT0iLjYiLz4KPHJlY3QgeD0iMjY1IiB5PSI0MSIgd2lkdGg9IjE0IiBoZWlnaHQ9IjM0IiByeD0iMiIgZmlsbD0iIzYwYTVmYSIgb3BhY2l0eT0iLjYiLz4KPCEtLSBTaGVsZiAyIC0tPgo8cmVjdCB4PSIxMDUiIHk9IjE0OCIgd2lkdGg9IjE5MCIgaGVpZ2h0PSI4IiByeD0iMyIgZmlsbD0idXJsKCNzaGVsZl9ncmFkKSIgc3Ryb2tlPSIjMjUyYjM1IiBzdHJva2Utd2lkdGg9IjEiLz4KPCEtLSBJdGVtcyBvbiBzaGVsZiAyIC0tPgo8cmVjdCB4PSIxMTIiIHk9IjExMyIgd2lkdGg9IjE2IiBoZWlnaHQ9IjM1IiByeD0iMiIgZmlsbD0iIzFhMjUzNSIgc3Ryb2tlPSIjMjUzNTQ1IiBzdHJva2Utd2lkdGg9IjEiLz4KPHJlY3QgeD0iMTMwIiB5PSIxMTYiIHdpZHRoPSIxNCIgaGVpZ2h0PSIzMiIgcng9IjIiIGZpbGw9IiMxYTIwMzAiIHN0cm9rZT0iIzI1Mjg0MCIgc3Ryb2tlLXdpZHRoPSIxIi8+CjwhLS0gUGxhbnQgLS0+CjxyZWN0IHg9IjE1MCIgeT0iMTI4IiB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHJ4PSI0IiBmaWxsPSIjMWEyYTE0IiBzdHJva2U9IiMyNTM1MjAiIHN0cm9rZS13aWR0aD0iMSIvPgo8ZWxsaXBzZSBjeD0iMTYwIiBjeT0iMTE1IiByeD0iMTAiIHJ5PSIxNSIgZmlsbD0iIzFlM2ExOCIgb3BhY2l0eT0iLjgiLz4KPGVsbGlwc2UgY3g9IjE1NCIgY3k9IjEyMCIgcng9IjciIHJ5PSIxMCIgZmlsbD0iIzFhMzIxNCIvPgo8ZWxsaXBzZSBjeD0iMTY2IiBjeT0iMTIwIiByeD0iNyIgcnk9IjEwIiBmaWxsPSIjMWEzMjE0Ii8+CjwhLS0gU3BlYWtlciAtLT4KPHJlY3QgeD0iMTgwIiB5PSIxMTAiIHdpZHRoPSI0MCIgaGVpZ2h0PSIzOCIgcng9IjgiIGZpbGw9IiMxNDE4MjAiIHN0cm9rZT0iIzFlMjUzMCIgc3Ryb2tlLXdpZHRoPSIxIi8+CjxjaXJjbGUgY3g9IjIwMCIgY3k9IjEyOCIgcj0iMTQiIGZpbGw9IiMwZDEyMTgiIHN0cm9rZT0iIzFhMjAzMCIgc3Ryb2tlLXdpZHRoPSIxIi8+CjxjaXJjbGUgY3g9IjIwMCIgY3k9IjEyOCIgcj0iOSIgZmlsbD0iIzA5MGUxNCIvPgo8Y2lyY2xlIGN4PSIyMDAiIGN5PSIxMjgiIHI9IjQiIGZpbGw9IiMwZDEyMTgiLz4KPCEtLSBTaGVsZiAzIC0tPgo8cmVjdCB4PSIxMDUiIHk9IjIyMCIgd2lkdGg9IjE5MCIgaGVpZ2h0PSI4IiByeD0iMyIgZmlsbD0idXJsKCNzaGVsZl9ncmFkKSIgc3Ryb2tlPSIjMjUyYjM1IiBzdHJva2Utd2lkdGg9IjEiLz4KPCEtLSBJdGVtcyBvbiBzaGVsZiAzIC0tPgo8cmVjdCB4PSIxMTIiIHk9IjE4NSIgd2lkdGg9IjUwIiBoZWlnaHQ9IjM1IiByeD0iNCIgZmlsbD0iIzBkMTUyNSIgc3Ryb2tlPSIjMWEyNTM1IiBzdHJva2Utd2lkdGg9IjEiLz4KPCEtLSBNb25pdG9yIHNtYWxsIC0tPgo8cmVjdCB4PSIxNzAiIHk9IjE4OCIgd2lkdGg9IjQ1IiBoZWlnaHQ9IjMyIiByeD0iNCIgZmlsbD0iIzBkMTIxOCIgc3Ryb2tlPSIjMWExZTI4IiBzdHJva2Utd2lkdGg9IjEiLz4KPHJlY3QgeD0iMTc1IiB5PSIxOTMiIHdpZHRoPSIzNSIgaGVpZ2h0PSIyMiIgcng9IjMiIGZpbGw9IiMwODBjMTAiLz4KPHJlY3QgeD0iMTc4IiB5PSIxOTYiIHdpZHRoPSIyMCIgaGVpZ2h0PSIzIiByeD0iMSIgZmlsbD0iIzRhZGU4MCIgb3BhY2l0eT0iLjYiLz4KPHJlY3QgeD0iMTc4IiB5PSIyMDIiIHdpZHRoPSIyOCIgaGVpZ2h0PSIzIiByeD0iMSIgZmlsbD0iIzYwYTVmYSIgb3BhY2l0eT0iLjUiLz4KPCEtLSBEZWNvcmF0aXZlIGl0ZW1zIC0tPgo8cmVjdCB4PSIyMjUiIHk9IjE5NSIgd2lkdGg9IjE2IiBoZWlnaHQ9IjI1IiByeD0iOCIgZmlsbD0iIzFlMTQyOCIgc3Ryb2tlPSIjMmExZTM4IiBzdHJva2Utd2lkdGg9IjEiLz4KPHJlY3QgeD0iMjQ4IiB5PSIxOTgiIHdpZHRoPSIxNCIgaGVpZ2h0PSIyMiIgcng9IjciIGZpbGw9IiMxYTIwMzAiIHN0cm9rZT0iIzI1Mjg0MCIgc3Ryb2tlLXdpZHRoPSIxIi8+CjxyZWN0IHg9IjI2OCIgeT0iMjAwIiB3aWR0aD0iMTIiIGhlaWdodD0iMjAiIHJ4PSI2IiBmaWxsPSIjMWUyODE4IiBzdHJva2U9IiMyODM4MWUiIHN0cm9rZS13aWR0aD0iMSIvPgo8IS0tIExFRCBzdHJpcCBvbiBiYWNrIC0tPgo8cmVjdCB4PSIxMDUiIHk9IjIzMyIgd2lkdGg9IjE5MCIgaGVpZ2h0PSIzIiByeD0iMSIgZmlsbD0iIzYwYTVmYSIgb3BhY2l0eT0iLjIiLz4KPHJlY3QgeD0iMTA1IiB5PSIxNjAiIHdpZHRoPSIxOTAiIGhlaWdodD0iMyIgcng9IjEiIGZpbGw9IiNhNzhiZmEiIG9wYWNpdHk9Ii4xNSIvPgo8cmVjdCB4PSIxMDUiIHk9Ijg3IiB3aWR0aD0iMTkwIiBoZWlnaHQ9IjMiIHJ4PSIxIiBmaWxsPSIjNGFkZTgwIiBvcGFjaXR5PSIuMTUiLz4KPC9zdmc+', tag:null,   rating:4.5,rev:203},
+];
+
+// ─── CURRENCY ─────────────────────────────────
+const Cur=(()=>{
+  const K='merx_cur';
+  const R={RUB:1,USD:.011,EUR:.010,CNY:.079};
+  const SY={RUB:'₽',USD:'$',EUR:'€',CNY:'¥'};
+  let c=ST.g(K)||'RUB';
+  const get=()=>c;
+  const set=v=>{c=v;ST.s(K,v);document.dispatchEvent(new Event('cur_changed'))};
+  const fmt=rub=>{const v=rub*(R[c]||1);return`${SY[c]} ${v.toFixed(2)}`};
+  const sym=()=>SY[c];
+  return{get,set,fmt,sym,R};
+})();
+
+// ─── CART ─────────────────────────────────────
+const Cart=(()=>{
+  const K='merx_cart';
+  const get=()=>ST.g(K)||[];
+  const save=items=>{ST.s(K,items);renderCart();updateBadge()};
+  const add=id=>{
+    const items=get();const ex=items.find(i=>i.id===id);
+    if(ex)ex.qty++;else{const p=PRODUCTS.find(p=>p.id===id);if(p)items.push({...p,qty:1})}
+    save(items);toast('Добавлено в корзину','ok');
+    const btn=document.querySelector(`.pcard-add-btn[data-id="${id}"]`);
+    if(btn){btn.classList.add('popped');setTimeout(()=>btn.classList.remove('popped'),380)}
+  };
+  const remove=id=>save(get().filter(i=>i.id!==id));
+  const setQty=(id,q)=>{
+    if(q<1){remove(id);return}
+    const it=get();const i=it.find(x=>x.id===id);
+    if(i){i.qty=q;save(it)}
+  };
+  const clear=()=>save([]);
+  const total=()=>{
+    const it=get();if(!it.length)return 0;
+    return it.reduce((s,i)=>s+Cur.R[Cur.get()]*i.price*i.qty,0);
+  };
+  const count=()=>get().reduce((s,i)=>s+i.qty,0);
+  return{get,add,remove,setQty,clear,total,count};
+})();
+
+// ─── AUTH ─────────────────────────────────────
+const Auth=(()=>{
+  const UK='merx_users',SK='merx_sess';
+  const reg=({name,email,password})=>{
+    if(!name||name.trim().length<2)throw new Error('Имя: минимум 2 символа');
+    if(!email.includes('@'))throw new Error('Некорректный email');
+    if(!password||password.length<6)throw new Error('Пароль: минимум 6 символов');
+    const users=ST.g(UK)||[];
+    if(users.find(u=>u.email===email.toLowerCase()))throw new Error('Email уже используется');
+    const user={id:Date.now(),name:name.trim(),email:email.toLowerCase(),password};
+    users.push(user);ST.s(UK,users);ST.s(SK,user.id);return user;
+  };
+  const login=(email,password)=>{
+    const users=ST.g(UK)||[];
+    const user=users.find(u=>u.email===email.toLowerCase()&&u.password===password);
+    if(!user)throw new Error('Неверный email или пароль');
+    ST.s(SK,user.id);return user;
+  };
+  const getUser=()=>{const id=ST.g(SK);return(ST.g(UK)||[]).find(u=>u.id===id)||null};
+  const logout=()=>ST.d(SK);
+  const isIn=()=>!!getUser();
+  return{reg,login,getUser,logout,isIn};
+})();
+
+// ─── ORDERS ───────────────────────────────────
+const Orders=(()=>{
+  const K='merx_orders';
+  const create=()=>{
+    if(!Auth.isIn())throw new Error('Войдите в аккаунт');
+    const items=Cart.get();if(!items.length)throw new Error('Корзина пуста');
+    const u=Auth.getUser();
+    const o={
+      id:Date.now(),userId:u.id,userName:u.name,
+      items:JSON.parse(JSON.stringify(items)),
+      total:parseFloat(Cart.total().toFixed(2)),
+      currency:Cur.get(),
+      date:new Date().toLocaleString('ru-RU'),status:'confirmed'
+    };
+    const all=ST.g(K)||[];all.push(o);ST.s(K,all);Cart.clear();return o;
+  };
+  const byUser=uid=>(ST.g(K)||[]).filter(o=>o.userId===uid);
+  const all=()=>ST.g(K)||[];
+  return{create,byUser,all};
+})();
+
+// ─── STATE ────────────────────────────────────
+let st={cat:'all',sort:'',maxPrice:89990,query:'',view:'grid'};
+
+function getFiltered(){
+  let p=[...PRODUCTS];
+  if(st.cat&&st.cat!=='all')p=p.filter(x=>x.cat===st.cat);
+  if(st.query){const q=st.query.toLowerCase();p=p.filter(x=>x.name.toLowerCase().includes(q)||x.desc.toLowerCase().includes(q))}
+  p=p.filter(x=>x.price<=st.maxPrice);
+  if(st.sort==='asc')p.sort((a,b)=>a.price-b.price);
+  else if(st.sort==='desc')p.sort((a,b)=>b.price-a.price);
+  else if(st.sort==='name')p.sort((a,b)=>a.name.localeCompare(b.name,'ru'));
+  else if(st.sort==='rating')p.sort((a,b)=>b.rating-a.rating);
+  return p;
+}
+
+// ─── RENDER CATALOG ───────────────────────────
+function starsHTML(r){
+  let s='';for(let i=1;i<=5;i++)s+=`<span class="${i<=Math.round(r)?'star-on':'star-off'}">★</span>`;return s;
+}
+function renderCatalog(){
+  const items=getFiltered();
+  const el=document.getElementById('catalog');
+  document.getElementById('grid-count').textContent=`— ${items.length} товаров`;
+  el.className=st.view==='list'?'list-mode':'';
+  if(!items.length){
+    el.innerHTML=`<div class="no-results"><span class="nr-icon">🔍</span><p>Ничего не найдено</p><small>Попробуйте другой запрос</small></div>`;
+    return;
+  }
+  const tagMap={new:'NEW',hot:'HIT',sale:'SALE'};
+  const tagCls={new:'ptag-new',hot:'ptag-hot',sale:'ptag-sale'};
+  el.innerHTML=items.map((p,i)=>`
+<div class="pcard" style="animation-delay:${i*.04}s">
+  <div class="pcard-media">
+    <img src="${p.img}" alt="${p.name}" loading="lazy" onload="this.classList.add('loaded')" onerror="this.style.opacity='0.5'">
+    <div class="pcard-overlay"></div>
+    <div class="ptag-wrap">${p.tag?`<span class="ptag ${tagCls[p.tag]}">${tagMap[p.tag]}</span>`:''}</div>
+    <div class="pcard-actions">
+      <button class="pa-btn pa-add" onclick="event.stopPropagation();Cart.add(${p.id})">В корзину</button>
+      <button class="pa-btn pa-wish" onclick="event.stopPropagation();toggleWish(this)">♡</button>
+    </div>
+  </div>
+  <div class="pcard-body">
+    <div class="pcard-cat">${p.cat}</div>
+    <div class="pcard-name">${p.name}</div>
+    <div class="pcard-stars"><div class="stars">${starsHTML(p.rating)}</div><span class="rev-count">${p.rating} (${p.rev})</span></div>
+    <div class="pcard-desc">${p.desc}</div>
+    <div class="pcard-foot">
+      <div class="pcard-prices">
+        ${p.oldPrice?`<span class="price-old">${Cur.fmt(p.oldPrice)}</span>`:''}
+        <span class="price-now">${Cur.fmt(p.price)}</span>
+      </div>
+      <button class="pcard-add-btn" data-id="${p.id}" onclick="Cart.add(${p.id})">+</button>
+    </div>
+  </div>
+</div>`).join('');
+}
+
+// ─── RENDER CART ──────────────────────────────
+function renderCart(){
+  const items=Cart.get();
+  const body=document.getElementById('dbody');
+  const foot=document.getElementById('dfoot');
+  if(!items.length){
+    body.innerHTML=`<div class="cart-nil"><div class="big">🛍</div><p>Корзина пуста</p></div>`;
+    foot.innerHTML='';return;
+  }
+  body.innerHTML=items.map(i=>`<div class="citem">
+    <div class="cimg"><img src="${i.img}" alt="${i.name}" loading="lazy" onerror="this.style.display='none'"></div>
+    <div class="cinfo">
+      <div class="cname">${i.name}</div>
+      <div class="ccat">${i.cat}</div>
+      <div class="cctrl">
+        <div class="qbox">
+          <button class="qbtn" onclick="Cart.setQty(${i.id},${i.qty-1})">−</button>
+          <span class="qval">${i.qty}</span>
+          <button class="qbtn" onclick="Cart.setQty(${i.id},${i.qty+1})">+</button>
+        </div>
+        <button class="cdel" onclick="Cart.remove(${i.id})">✕</button>
+      </div>
+    </div>
+    <div class="cprice">${Cur.fmt(i.price*i.qty)}</div>
+  </div>`).join('');
+  foot.innerHTML=`
+    <div class="dtotal-row"><span class="dtotal-lbl">Итого</span></div>
+    <div class="dtotal-amt">${Cur.sym()} ${Cart.total().toFixed(2)}</div>
+    <div class="dship">Доставка рассчитывается при оформлении</div>
+    <button class="dbuy" onclick="checkout()">Оформить заказ →</button>
+    <button class="dclear" onclick="if(confirm('Очистить корзину?'))Cart.clear()">Очистить корзину</button>`;
+}
+
+// ─── RENDER ORDERS ────────────────────────────
+function renderOrders(){
+  const body=document.getElementById('orders-body');
+  const user=Auth.getUser();
+  if(!user){body.innerHTML=`<div class="onil"><span class="big">🔐</span><p>Войдите в аккаунт</p></div>`;return}
+  const list=[...Orders.byUser(user.id)].reverse();
+  if(!list.length){body.innerHTML=`<div class="onil"><span class="big">📦</span><p>Заказов пока нет</p></div>`;return}
+  const syms={RUB:'₽',USD:'$',EUR:'€',CNY:'¥'};
+  body.innerHTML=list.map(o=>`<div class="ocard">
+  <div class="ocard-head">
+    <span class="oid">#${o.id}</span>
+    <span class="odate">${o.date}</span>
+    <span class="ostatus">ОФОРМЛЕН</span>
+  </div>
+  <div class="ocard-body">
+    ${o.items.map(i=>`<div class="orow"><span>${i.name} × ${i.qty}</span></div>`).join('')}
+    <div class="otot">
+      <span class="otot-lbl">Сумма</span>
+      <span class="otot-val">${syms[o.currency]||'₽'} ${o.total.toFixed(2)}</span>
+    </div>
+  </div>
+</div>`).join('');
+}
+
+// ─── UI HELPERS ───────────────────────────────
+function updateBadge(){document.getElementById('cart-count').textContent=Cart.count()}
+function updateAuthUI(){
+  const u=Auth.getUser();
+  document.getElementById('auth-btn').style.display=u?'none':'block';
+  const uel=document.getElementById('ui-user');
+  uel.style.display=u?'flex':'none';
+  if(u){
+    document.getElementById('ui-uname').textContent=u.name;
+    document.getElementById('ui-avatar').textContent=u.name.charAt(0).toUpperCase();
+  }
+}
+function updateStats(){document.getElementById('stat-orders').textContent=Orders.all().length}
+function syncCur(){const c=Cur.get();document.querySelectorAll('[data-c]').forEach(b=>b.classList.toggle('on',b.dataset.c===c))}
+
+function openDrawer(){document.getElementById('drawer').classList.add('open');document.getElementById('dback').classList.add('open');document.body.style.overflow='hidden'}
+function closeDrawer(){document.getElementById('drawer').classList.remove('open');document.getElementById('dback').classList.remove('open');document.body.style.overflow=''}
+function openModal(id){document.getElementById(id).classList.add('open');document.body.style.overflow='hidden'}
+function closeModal(id){document.getElementById(id).classList.remove('open');document.body.style.overflow=''}
+
+function toast(msg,type='ok'){
+  const w=document.getElementById('toastwrap');
+  const el=document.createElement('div');
+  el.className=`titem ${type}`;el.textContent=' '+msg;w.appendChild(el);
+  setTimeout(()=>{el.style.transition='opacity .3s,transform .3s';el.style.opacity='0';el.style.transform='translateY(10px)';setTimeout(()=>el.remove(),320)},2600);
+}
+
+function checkout(){
+  try{const o=Orders.create();closeDrawer();updateStats();toast(`Заказ #${o.id} оформлен!`,'ok')}
+  catch(e){toast(e.message,'err')}
+}
+
+function toggleWish(btn){
+  btn.classList.toggle('liked');
+  btn.textContent=btn.classList.contains('liked')?'♥':'♡';
+  toast(btn.classList.contains('liked')?'В избранное':'Удалено','ok');
+}
+
+function setCategory(cat){
+  st.cat=cat;
+  document.querySelectorAll('.fcb').forEach(b=>b.classList.toggle('on',b.dataset.cat===cat));
+  document.querySelectorAll('.nlink').forEach(b=>b.classList.toggle('on',b.dataset.cat===cat));
+  renderCatalog();
+  document.getElementById('catalog-anchor').scrollIntoView({behavior:'smooth'});
+}
+
+// ─── INIT ─────────────────────────────────────
+document.addEventListener('DOMContentLoaded',()=>{
+  Cur.set(Cur.get());renderCatalog();renderCart();updateBadge();updateAuthUI();updateStats();syncCur();
+
+  document.addEventListener('cur_changed',()=>{renderCatalog();renderCart();syncCur()});
+
+  // Currency
+  document.querySelectorAll('[data-c]').forEach(b=>{
+    b.addEventListener('click',()=>Cur.set(b.dataset.c));
+  });
+
+  // Nav categories
+  document.querySelectorAll('.nlink').forEach(b=>{
+    b.addEventListener('click',()=>{st.cat=b.dataset.cat;renderCatalog();document.querySelectorAll('.nlink,.fcb').forEach(x=>x.classList.toggle('on',x.dataset.cat===st.cat))});
+  });
+
+  // Filter pills
+  document.querySelectorAll('.fcb').forEach(b=>{
+    b.addEventListener('click',()=>{st.cat=b.dataset.cat;renderCatalog();document.querySelectorAll('.nlink,.fcb').forEach(x=>x.classList.toggle('on',x.dataset.cat===st.cat))});
+  });
+
+  // Search
+  document.getElementById('search').addEventListener('input',e=>{st.query=e.target.value;renderCatalog()});
+
+  // Sort
+  document.getElementById('sort-sel').addEventListener('change',e=>{st.sort=e.target.value;renderCatalog()});
+
+  // Price range
+  document.getElementById('price-range').addEventListener('input',e=>{
+    st.maxPrice=+e.target.value;
+    document.getElementById('price-val').textContent=(+e.target.value).toLocaleString('ru-RU')+' ₽';
+    renderCatalog();
+  });
+
+  // View
+  document.getElementById('vg').addEventListener('click',()=>{st.view='grid';document.getElementById('vg').classList.add('on');document.getElementById('vl').classList.remove('on');renderCatalog()});
+  document.getElementById('vl').addEventListener('click',()=>{st.view='list';document.getElementById('vl').classList.add('on');document.getElementById('vg').classList.remove('on');renderCatalog()});
+
+  // Cart
+  document.getElementById('cart-btn').addEventListener('click',()=>{renderCart();openDrawer()});
+  document.getElementById('dclose').addEventListener('click',closeDrawer);
+  document.getElementById('dback').addEventListener('click',closeDrawer);
+
+  // Orders
+  document.getElementById('orders-btn').addEventListener('click',()=>{renderOrders();openModal('orders-modal')});
+
+  // Auth
+  document.getElementById('auth-btn').addEventListener('click',()=>openModal('auth-modal'));
+  document.getElementById('hero-reg').addEventListener('click',()=>{openModal('auth-modal');setTimeout(()=>document.querySelector('[data-t="reg"]').click(),50)});
+  document.getElementById('logout-btn').addEventListener('click',()=>{Auth.logout();Cart.clear();updateAuthUI();toast('Вы вышли')});
+
+  // Auth tabs
+  document.querySelectorAll('.atab').forEach(b=>{
+    b.addEventListener('click',()=>{
+      document.querySelectorAll('.atab').forEach(x=>x.classList.remove('on'));
+      b.classList.add('on');
+      document.querySelectorAll('.aform').forEach(x=>x.classList.remove('show'));
+      document.getElementById(`f-${b.dataset.t}`).classList.add('show');
+      document.querySelectorAll('.aerr').forEach(e=>e.style.display='none');
+    });
+  });
+
+  // Login
+  document.getElementById('l-btn').addEventListener('click',()=>{
+    const err=document.getElementById('l-err');
+    try{Auth.login(document.getElementById('l-em').value,document.getElementById('l-pw').value);closeModal('auth-modal');updateAuthUI();toast('Добро пожаловать!','ok')}
+    catch(e){err.textContent=e.message;err.style.display='block'}
+  });
+  document.getElementById('l-pw').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('l-btn').click()});
+
+  // Register
+  document.getElementById('r-btn').addEventListener('click',()=>{
+    const err=document.getElementById('r-err');
+    try{Auth.reg({name:document.getElementById('r-nm').value,email:document.getElementById('r-em').value,password:document.getElementById('r-pw').value});closeModal('auth-modal');updateAuthUI();toast('Аккаунт создан!','ok')}
+    catch(e){err.textContent=e.message;err.style.display='block'}
+  });
+  document.getElementById('r-pw').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('r-btn').click()});
+
+  // Close modals
+  document.querySelectorAll('.mclose').forEach(b=>{b.addEventListener('click',()=>closeModal(b.dataset.m))});
+  document.querySelectorAll('.mbg').forEach(el=>{el.addEventListener('click',e=>{if(e.target===el)closeModal(el.id)})});
+
+  // Hero card clicks already inline
+  // Hero reg btn
+  document.getElementById('hero-reg').addEventListener('click',()=>{openModal('auth-modal');setTimeout(()=>document.querySelector('[data-t="reg"]').click(),50)});
+});
+</script>
+</body>
+</html>
